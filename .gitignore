@@ -1,0 +1,18 @@
+# Build output (run build.ps1 to generate these)
+/AuraRippleColor.exe
+/inject_ripple.exe
+*.pdb
+
+# Live/runtime files (machine-specific; initialized from template/ on first run)
+/ripple_effect.xml
+/custom_colors.txt
+/inject_log.json
+/inject_log.json.tmp
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+.vs/
+.idea/
