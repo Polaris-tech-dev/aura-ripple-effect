@@ -1,6 +1,6 @@
 # How it works
 
-Everything below was determined by observing Aura Creator 4.7.4.0 and its local files. It is not official documentation and may change between versions.
+Aura FX Lab is an independent XML generation, editing and management tool for your own Aura Creator script files, with built-in lighting presets. Everything below was determined by observing Aura Creator 4.7.4.0 and its local files. It is not official documentation and may change between versions.
 
 ## 1. Where Aura Creator keeps projects and scripts
 
@@ -18,7 +18,7 @@ When **Save and Apply** is clicked for the selected project, Aura Creator:
 2. hands that script to the lighting pipeline (`SetScript` -> `SaveLastScript`),
 3. LightingService loads it and copies it to `C:\Program Files (x86)\LightingService\script\LastScript.xml` and logs `Apply Success, ModelName = WDL_NB_KB_RGB_LIGHTING`.
 
-The project file (`template/ripple_probe.project.xml`) is a normal Aura Creator project:
+The project file (`profiles/G815LW/ripple_probe.project.xml`) is a normal Aura Creator project:
 
 - one layer `Layer Probe`, trigger `OneClick`, visibility on;
 - the G815LW keyboard plus placeholder entries for a WallPaper and a ROG GLADIUS II CORE mouse;
@@ -28,7 +28,7 @@ A project with the Ripple effect is used because Aura Creator then generates a R
 
 ## 2. The custom script
 
-`template/ripple_effect.xml` is a script in Aura Creator's internal `AURA_Creator` format, not the project format. Important parts (single line, abridged):
+`profiles/G815LW/effect_base.xml` is a script in Aura Creator's internal `AURA_Creator` format, not the project format. Important parts (single line, abridged):
 
 ```xml
 <root>
@@ -104,6 +104,10 @@ So the waveform is 0 (black) almost everywhere except a narrow, smooth bump arou
 - `length=120`, `freq=0.166667`: in the running effect the ring leaves the mapped keyboard area (maximum radius about 51.7 grid units) after roughly 2.1 seconds. The ring is about 3 grid units wide.
 - `duration=3000` ms on the effect is shorter than one wave period (`1 / 0.166667` = 6 s), so the wave never wraps around to launch a second ring.
 - When tuning: speed scales with `length * freq`; keep `duration` below `1 / freq` to avoid a second ring; widening the `0..0.025` node window widens the ring.
+
+### How Aura FX Lab builds the waveform
+
+The hand-made 18-node table above is the base case of a general builder in `src/Effects.cs`. An effect is a list of peaks `(Center, Width, Amp)`. Each peak contributes a `cos²(π/2 · s)` bump with 8 steps per side plus the phase 0 / 1 endpoints, so one peak yields the same 18 nodes as the original template, two peaks yield 35 nodes and three peaks yield 52 nodes. Peaks with `Center` below 1 lag behind the main ring and become inner trailing rings (Heartbeat, Comet Tail, Pulsar). Setting `duration` above `1 / freq` lets the same peak start another ring from the pressed key (Echo Sonar). The window builds the script on top of the profile's `profiles/G815LW/effect_base.xml`, replacing only `duration`, `length`, `freq`, `<customized>` and `<initColor>`. The live preview in the window evaluates the same model on the G815LW LED grid from `profiles/G815LW/layout.csv`. See [EFFECTS.md](EFFECTS.md) for all eight presets and their parameters.
 
 ## 4. Color
 

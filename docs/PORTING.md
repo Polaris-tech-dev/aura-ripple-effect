@@ -1,19 +1,48 @@
 # Porting to other keyboards or Aura Creator versions
 
-Only **Aura Creator 4.7.4.0 + G815LW** has been tested. This page explains what is device-specific and how to adapt the templates.
+Only **Aura Creator 4.7.4.0 + G815LW** has been tested. Device-specific data lives in **profiles** so adding another keyboard does not require code changes.
+
+## How a profile is organised
+
+```
+profiles/
+  G815LW/
+    profile.ini              profile metadata (read by the window and layout loader)
+    layout.csv               key,gx,gy,name for every LED of the keyboard (preview + trigger distances)
+    effect_base.xml          base script: device mapping + default Pure Ripple waveform (pure white)
+    ripple_probe.project.xml Aura Creator project (Ripple effect type 10) used to create ripple_probe
+```
+
+`profile.ini` keys:
+
+```ini
+id=G815LW
+name=G815LW laptop keyboard (117 LEDs: 98 keys + 19 edge/aux LEDs)
+device_model=G815LW
+device_csv=WDL_G815LW
+grid_width=56
+grid_height=19
+layout=layout.csv
+base_script=effect_base.xml
+project=ripple_probe.project.xml
+notes=...
+```
+
+`Aura FX Lab` picks the first directory under `profiles/` that contains a `profile.ini`. Different key counts and layouts (60 %, 65 %, 75 %, TKL, 96 %, full-size with numpad, laptops with or without numpad) are handled by the grid data in `layout.csv`; the preview auto-fits the min/max grid bounds and draws every LED with `name` as a uniform keycap and every LED without a name as a small auxiliary LED.
 
 ## What is device-specific
 
 | File | Device-specific parts |
 |---|---|
-| `template/ripple_effect.xml` | In `<viewport><group key="Layer Probe_0">`, the keyboard `<device>` block: `<model>`, `<model_name>`, `<csv>`, `<type>`, `<location>` and the `<usage><led key="..."/>` list (117 LEDs for G815LW). Also the group/viewport names and effect key derived from the project layer. |
-| `template/ripple_probe.project.xml` | The project's `<space>` devices (G815LW, ROG GLADIUS II CORE, WallPaper), the selected LED indexes in the layer (`<devices><device name="G815LW" ...>`), and the Ripple effect type `10`. |
+| `profiles/<id>/effect_base.xml` | In `<viewport><group key="Layer Probe_0">`, the keyboard `<device>` block: `<model>`, `<model_name>`, `<csv>`, `<type>`, `<location>` and the `<usage><led key="..."/>` list (117 LEDs for G815LW). Also the group/viewport names and effect key derived from the project layer. |
+| `profiles/<id>/ripple_probe.project.xml` | The project's `<space>` devices (G815LW, ROG GLADIUS II CORE, WallPaper), the selected LED indexes in the layer (`<devices><device name="G815LW" ...>`), and the Ripple effect type `10`. |
+| `profiles/<id>/layout.csv` | One row per LED used in `effect_base.xml`: `key,gx,gy,name`. `name` is the key name from the Aura Creator device CSV (empty for edge/aux LEDs). For G815LW it was derived from `LocalState\Devices\G815\WDL_G815LW.csv` (117 rows, grid bounds 0..50 × 0..13). |
 
-Everything else (the `CustomLinearWave` 18-node table, `duration=3000`, `freq=0.166667`, `length=120`, `initColor` handling, scripts and executables) is device-independent.
+Everything else (the 8 effects in `src/Effects.cs`, waveform math, node builder, preview math, scripts and executables) is device-independent.
 
 ## Adapting another keyboard
 
-These steps have **not** been verified on a second keyboard. They describe how the tested template was constructed from a Ripple project.
+These steps have **not** been verified on a second keyboard. They describe how the tested G815LW profile was constructed from a Ripple project.
 
 1. **Create a probe project.**
    - With Aura Creator closed, back up `%LOCALAPPDATA%\Packages\<AuraCreator PFN>\LocalState\UserFiles\`.
@@ -24,31 +53,38 @@ These steps have **not** been verified on a second keyboard. They describe how t
    - After saving, copy `LocalState\UserScripts\ripple_probe.xml` somewhere safe. It is the placeholder script Aura Creator generated for your keyboard and contains your device's real `<device>` entry and LED list.
    - It also shows the exact `<group key="...">` and `<viewport>` names Aura Creator expects for your project/layer names. In the tested project these are `Layer Probe_0` / `Ripple0`.
 
-3. **Transfer the device block into `ripple_effect.xml`.**
-   - Open your captured script and locate `<group key="...">...</group>` inside `<viewport>`.
-   - Copy your keyboard's `<device>` element (the one with a non-empty `<usage>`) into `template/ripple_effect.xml` (or your live `ripple_effect.xml`) inside the `<group key="...">` block, replacing the G815LW device block.
-   - Keep only entries for devices you actually want to drive; non-keyboard placeholders can keep an empty `<usage />` or be removed.
-   - Make the group key and the `<effect key="Ripple0"><viewport>...</viewport>` value match the names from your captured script (or rename the layer in Aura Creator to match `Layer Probe`).
+3. **Create `profiles/<YOURID>/`.**
+   - `ripple_probe.project.xml`: copy your saved `UserFiles\ripple_probe.xml`.
+   - `effect_base.xml`: start from `profiles/G815LW/effect_base.xml` and replace the keyboard `<device>` block inside `<viewport><group key="...">` with your keyboard's `<device>` element (the one with a non-empty `<usage>`) from your captured script. Keep the G815LW non-keyboard placeholders only if your project has the same devices, otherwise use your own. Make the group key / effect viewport match the names from your captured script (or rename the layer in Aura Creator to `Layer Probe`). Update `<version>` to the version header Aura Creator wrote in your captured script.
+   - `layout.csv`: copy the header line `key,gx,gy,name` and add one line for every `<led key="N"/>` in your `effect_base.xml` `<usage>`, reading `grid_x`, `grid_y` and `virtual_key` from Aura Creator's device definition CSV (`LocalState\Devices\<device folder>\<csv name>.csv`, rows `LED N,grid_x,grid_y,...`, columns: `grid_x`=2nd, `grid_y`=3rd, `virtual_key`=10th; write an empty name for `None`).
+   - `profile.ini`: copy the G815LW one and change `id`, `name`, `device_model`, `device_csv`, `grid_width`, `grid_height`.
 
-4. **Check the radial transform.**
+4. **Keep the wave and color blocks.**
+   - `profiles/G815LW/effect_base.xml` already contains the `<effectList><effect key="Ripple0">...` block with `CustomLinearWave` (18 nodes), `bindToSlot` = `ALPHA` and `<initColor>`. Do not change it when adapting a device.
+   - The 8 effects and any future peak parameters are generated on top of this base script at apply time; see [EFFECTS.md](EFFECTS.md).
+
+5. **Check the radial transform.**
    - The effect must contain `<viewportTransform><method key="radius"><input>keyPressX</input><input>keyPressY</input></method></viewportTransform>` so each LED's wave value is based on its distance from the pressed key. Compare with your captured script and adjust if your version uses different input names.
 
-5. **Keep the wave and color blocks.**
-   - Copy the whole `<effectList><effect key="Ripple0">...` block from `template/ripple_effect.xml`: `CustomLinearWave` with the 18 `<customized>` nodes, `bindToSlot` = `ALPHA`, and `<initColor>`.
-   - If your keyboard is much larger or smaller, the ring leaves the keyboard at a different time. Useful knobs: `length` (ring scale/speed), `freq`, `duration` (keep `duration < 1 / freq` to avoid a second ring), and the width of the `0..0.025` node window (ring width).
-
 6. **Test.**
-   - Save the edited file as `ripple_effect.xml` next to `AuraRippleColor.exe`, run `scripts\apply_ripple.ps1`, and check `inject_log.json` for `"ok": true` and LightingService's log for `Apply Success, ModelName = ...`.
-   - If the ring does not appear at all, compare your edited template against the captured placeholder script (tag names, device/usage, group and effect keys).
+   - Keep only one profile folder while testing (or put your profile first alphabetically), run `AuraRippleColor.exe`, confirm the preview shows your layout and that clicking a key triggers the ring from the right place.
+   - Apply an effect and check `inject_log.json` for `"ok": true` and LightingService's log for `Apply Success, ModelName = ...`.
+   - If the ring does not appear at all, compare `effect_base.xml` against your captured placeholder script (tag names, device/usage, group and effect keys).
 
-7. **Share it.** A working template for another keyboard is a great pull request: add `template/devices/<model>.xml` or a section in this document with the tested keyboard model, Aura Creator version and firmware.
+7. **Share it.** A working profile for another keyboard is a great pull request: add `profiles/<MODEL>/` and a section in this document with the tested keyboard model, Aura Creator version and firmware.
+
+## Preview notes for other layouts
+
+- Preview coordinates come only from `layout.csv`; a TKL or 60 % keyboard simply yields a narrower grid. No numpad is required.
+- Every LED with a `name` is drawn as a uniform rounded keycap; wide keys (space, Shift, Enter, numpad 0/+) are not drawn wider in this version.
+- Edge/aux LEDs (empty `name`) are drawn as small dots, like the 19 extra LEDs of the G815LW.
+- A profile with fewer LEDs just means fewer circles; nothing else changes.
 
 ## Adapting a different Aura Creator version
 
 - UI Automation relies on these automation IDs: `FileListComboBox`, `SaveAndApplyButton`. You can inspect them with Accessibility Insights or Windows SDK `inspect.exe`; update `scripts/apply_ripple.ps1` and `scripts/uia_invoke.ps1` if they were renamed.
 - The project/script file formats are not official. Compare a freshly generated `UserScripts\ripple_probe.xml` with the captured format in [HOW_IT_WORKS.md](HOW_IT_WORKS.md); if tags or the save order changed, the injector timing in `src/InjectRipple.cs` may need adjustment.
-- The `<version>` tag in `template/ripple_effect.xml` is `4.7.4.0`; update it to match the version header Aura Creator writes in your generated script.
 
 ## What is intentionally not automated
 
-`scripts/apply_ripple.ps1` does not try to build projects or LED mappings for you. Generating mappings automatically would require reverse engineering Aura Creator's per-device CSV/key tables and is untested; the manual steps above keep the tool honest about what is verified.
+`scripts/apply_ripple.ps1` and the GUI do not try to build profiles or LED mappings for you. Automatic capture of an arbitrary device's skeleton and layout (first-run wizard) is planned for a later phase; it needs samples from other devices to be verified. The manual steps above keep this release honest about what is tested.

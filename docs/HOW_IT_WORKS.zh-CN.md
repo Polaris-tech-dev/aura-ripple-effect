@@ -1,6 +1,6 @@
 # 原理说明
 
-以下内容来自对 Aura Creator 4.7.4.0 及其本地文件的观察和实验，不是官方文档，版本升级后可能失效。
+Aura FX Lab 是一个面向你自己 Aura Creator 脚本文件的独立 XML 生成、编辑与管理工具，并内置多个灯效预设。以下内容来自对 Aura Creator 4.7.4.0 及其本地文件的观察和实验，不是官方文档，版本升级后可能失效。
 
 ## 1. Aura Creator 的工程与脚本位置
 
@@ -18,7 +18,7 @@ MSIX 版 Aura Creator（`B9ECED6F.AURACreator`）的每用户数据位于：
 2. 把该脚本送入灯光管线（`SetScript` → `SaveLastScript`）；
 3. LightingService 加载它，并复制到 `C:\Program Files (x86)\LightingService\script\LastScript.xml`，日志出现 `Apply Success, ModelName = WDL_NB_KB_RGB_LIGHTING`。
 
-工程文件（`template/ripple_probe.project.xml`）是一个普通的 Aura Creator 工程：
+工程文件（`profiles/G815LW/ripple_probe.project.xml`）是一个普通的 Aura Creator 工程：
 
 - 一个图层 `Layer Probe`，触发器 `OneClick`，可见；
 - 设备为 G815LW 键盘，另有 WallPaper 和 ROG GLADIUS II CORE 鼠标的占位项；
@@ -28,7 +28,7 @@ MSIX 版 Aura Creator（`B9ECED6F.AURACreator`）的每用户数据位于：
 
 ## 2. 自定义脚本结构
 
-`template/ripple_effect.xml` 是 Aura Creator 内部的 `AURA_Creator` 脚本格式（不是工程格式）。关键部分（原文件是单行，这里为便于阅读加了换行）：
+`profiles/G815LW/effect_base.xml` 是 Aura Creator 内部的 `AURA_Creator` 脚本格式（不是工程格式）。关键部分（原文件是单行，这里为便于阅读加了换行）：
 
 ```xml
 <root>
@@ -104,6 +104,10 @@ MSIX 版 Aura Creator（`B9ECED6F.AURACreator`）的每用户数据位于：
 - `length=120`、`freq=0.166667`：实测环在约 2.1 秒后离开键盘映射区域（最大半径约 51.7 grid），环宽约 3 grid。
 - 效果上的 `duration=3000` 毫秒小于一个波形周期（`1 / 0.166667` = 6 秒），所以波不会绕回起点产生第二轮。
 - 调参时：速度与 `length * freq` 成正比；`duration` 必须小于 `1 / freq` 才不会出现第二轮；把 `0..0.025` 的节点区间加宽会让环更宽。
+
+### Aura FX Lab 如何合成波形
+
+上面的 18 节点手写表是 `src/Effects.cs` 通用生成器的特例。一个效果由若干波峰 `(Center, Width, Amp)` 组成：每个峰按 `cos²(π/2 · s)` 每侧 8 步生成控制点，并补上 phase 0 / 1 端点；单峰正好得到与原模板相同的 18 个节点，双峰 35 个，三峰 52 个。`Center` 略小于 1 的峰会滞后于主环，形成内侧尾环（心跳脉冲、流星拖尾、脉冲星）；把 `duration` 设得大于 `1 / freq` 会让同一个峰按周期再次从按键发出新环（回声声呐）。窗口基于 profile 的 `profiles/G815LW/effect_base.xml` 合成脚本，只替换 `duration`、`length`、`freq`、`<customized>` 和 `<initColor>`。窗口里的实时预览用同一套模型在 `profiles/G815LW/layout.csv` 的 G815LW 键位网格上计算亮度。全部 8 个预设与参数见 [EFFECTS.zh-CN.md](EFFECTS.zh-CN.md)。
 
 ## 4. 颜色
 

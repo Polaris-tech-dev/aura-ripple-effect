@@ -3,7 +3,7 @@
 /inject_ripple.exe
 *.pdb
 
-# Live/runtime files (machine-specific; initialized from template/ on first run)
+# Live/runtime files (machine-specific; initialized from profiles/ on first run)
 /ripple_effect.xml
 /custom_colors.txt
 /inject_log.json

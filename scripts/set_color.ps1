@@ -7,7 +7,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Path) { $Path = Join-Path $root "ripple_effect.xml" }
 if (-not (Test-Path -LiteralPath $Path)) {
-  $template = Join-Path $root "template\ripple_effect.xml"
+  $template = Join-Path $root "profiles\G815LW\effect_base.xml"
   if (Test-Path -LiteralPath $template) { Copy-Item -LiteralPath $template -Destination $Path -Force }
 }
 

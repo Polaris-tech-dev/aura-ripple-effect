@@ -9,7 +9,7 @@ $scriptDir = $PSScriptRoot
 $root = Split-Path -Parent $scriptDir
 
 if (-not $Candidate) { $Candidate = Join-Path $root "ripple_effect.xml" }
-$template = Join-Path $root "template\ripple_effect.xml"
+$template = Join-Path $root "profiles\G815LW\effect_base.xml"
 if (-not (Test-Path -LiteralPath $Candidate)) {
   if (Test-Path -LiteralPath $template) {
     Copy-Item -LiteralPath $template -Destination $Candidate -Force
@@ -49,7 +49,7 @@ if (-not $Target) {
   }
   $Target = Join-Path $localState "UserScripts\ripple_probe.xml"
   if (-not (Test-Path -LiteralPath (Join-Path $localState "UserFiles\ripple_probe.xml"))) {
-    Write-Output "WARN: project 'ripple_probe' was not found in Aura Creator's UserFiles. See README (template/ripple_probe.project.xml)."
+    Write-Output "WARN: project 'ripple_probe' was not found in Aura Creator's UserFiles. See README (profiles/G815LW/ripple_probe.project.xml)."
   }
 }
 if (-not $Log) { $Log = Join-Path $root "inject_log.json" }

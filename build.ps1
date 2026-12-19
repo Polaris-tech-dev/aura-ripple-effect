@@ -12,7 +12,7 @@ if (-not (Test-Path -LiteralPath $csc)) {
 }
 
 if (-not $InjectorOnly) {
-  & $csc /nologo /target:winexe /out:"$root\AuraRippleColor.exe" /win32icon:"$root\src\app.ico" /win32manifest:"$root\src\app.manifest" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll "$root\src\AuraRippleColor.cs"
+  & $csc /nologo /target:winexe /out:"$root\AuraRippleColor.exe" /win32icon:"$root\src\app.ico" /win32manifest:"$root\src\app.manifest" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll "$root\src\AuraRippleColor.cs" "$root\src\MainForm.cs" "$root\src\Effects.cs" "$root\src\Preview.cs"
   if ($LASTEXITCODE -ne 0) { Write-Error "Failed to build AuraRippleColor.exe"; exit 1 }
   Write-Host "Built AuraRippleColor.exe"
 }
@@ -23,7 +23,7 @@ if (-not $GuiOnly) {
   Write-Host "Built inject_ripple.exe"
 }
 
-if (-not (Test-Path -LiteralPath (Join-Path $root "ripple_effect.xml")) -and (Test-Path -LiteralPath (Join-Path $root "template\ripple_effect.xml"))) {
-  Copy-Item -LiteralPath (Join-Path $root "template\ripple_effect.xml") -Destination (Join-Path $root "ripple_effect.xml")
-  Write-Host "Initialized ripple_effect.xml from template (pure white)."
+if (-not (Test-Path -LiteralPath (Join-Path $root "ripple_effect.xml")) -and (Test-Path -LiteralPath (Join-Path $root "profiles\G815LW\effect_base.xml"))) {
+  Copy-Item -LiteralPath (Join-Path $root "profiles\G815LW\effect_base.xml") -Destination (Join-Path $root "ripple_effect.xml")
+  Write-Host "Initialized ripple_effect.xml from the default G815LW profile (pure white)."
 }

@@ -1,23 +1,47 @@
-# Aura Ripple Effect
+# Aura FX Lab
 
-给 ASUS Aura Creator 键盘用的“按键单环扩散波纹”灯效 + 深色改色窗口。**非官方、实验性项目。**
+一个独立的本地 **Aura Creator 灯效脚本 XML 生成、编辑与管理工具**，内置多个可直接使用的按键灯效预设，并提供虚拟键盘实时预览与深色取色器。**非官方项目，与 ASUS 无关联、未获其认可。**
 
-[English README](README.md)
+[English README](README.md) · [效果参考](docs/EFFECTS.zh-CN.md) · [原理说明](docs/HOW_IT_WORKS.zh-CN.md) · [机型适配](docs/PORTING.zh-CN.md)
 
-![色彩窗口](docs/screenshots/color-picker.png)
+![Aura FX Lab](docs/screenshots/color-picker.png)
 
-## 效果
+## 项目定位与合规说明
 
-- **不按键**：键盘保持全黑。
-- **按下任意键**：从该键位置扩散出**纯色单环**，到键盘边缘淡出消失、不反弹；约 3 秒后脚本结束，键盘回到全黑。
-- **改颜色**：运行 `AuraRippleColor.exe`，在仿原生的深色“色彩”窗口里选择颜色（色环、饱和度/明度方块、RGB 输入、预设、标准色块、自定义色槽），点 **确定** 几秒后键盘即更新。
+Aura FX Lab 用于**生成、编辑和管理你自己 Aura Creator 工程的 XML 脚本**，同时提供一组好看的预设：
 
-灯效本体是 `CustomLinearWave` 自定义波形脚本，在 Aura Creator 保存隐藏的 Ripple 工程时注入（原理见 [docs/HOW_IT_WORKS.zh-CN.md](docs/HOW_IT_WORKS.zh-CN.md)）。
+- **生成**：根据设备 profile 与效果预设，合成 Aura Creator 脚本 XML（duration、length、freq、波形节点、`initColor`）。
+- **编辑**：切换预设，用取色器或 `scripts/set_color.ps1` 改颜色，在 `src/Effects.cs` 中调参数，管理自定义色槽。
+- **管理**：从 live 的 `ripple_effect.xml` 自动识别上次应用的效果和颜色；应用前备份、失败回滚；记住自定义色槽；支持随时重新应用当前 XML。
+- **预设**：8 个按键触发灯效，并在 G815LW 真实 LED 网格上实时预览。
+
+本项目**不是**破解工具、DRM 绕过工具、刷机工具、Aura Creator 修改版或服务替代品：不修改 ASUS 的二进制文件或服务，不绕过授权或付费功能，不需要管理员权限，也不联网。它只配合你自己已安装的 Aura Creator，以及你自己创建/导入的 `ripple_probe`（Ripple 效果）工程使用。点击“应用”时，程序通过 Windows UI Automation 触发 Aura Creator 自身的**保存并应用**按钮，并把生成好的 XML 写入你当前用户目录下的脚本文件；完整说明和限制见 [DISCLAIMER.md](DISCLAIMER.md) 与 [docs/HOW_IT_WORKS.zh-CN.md](docs/HOW_IT_WORKS.zh-CN.md)。
+
+## 功能
+
+- **8 个按键触发特效**（全部基于 Aura Creator 的 `CustomLinearWave` 径向波）：不按键时全黑，按哪个键就从哪个键的位置起效。
+- **虚拟键盘实时预览**：使用 G815LW 的真实键位网格（117 个 LED）渲染；点击预览里的任意按键，就从那个键重新触发当前效果。
+- **取色器**：色环、饱和度/明度方块、RGB 输入、预设菜单、标准色块、自定义色槽。每个效果有自己的默认色，也可以随意改成任意颜色。
+- **一键应用**：把“选中的效果 + 当前颜色”合成为脚本，复用 Aura Creator 的“保存并应用”链路注入；自动启动/还原 Aura Creator，只保存 `ripple_probe` 工程。
+
+| # | 效果 | 手感 | 默认色 |
+|---|---|---|---|
+| 1 | 纯白涟漪 / Pure Ripple | 经典干净的单环 | `#FFFFFF` |
+| 2 | 回声声呐 / Echo Sonar | 按一下连续荡出三圈声呐波 | `#66CCFF` |
+| 3 | 心跳脉冲 / Heartbeat | “咚-哒”两圈，第二圈稍弱 | `#FF3399` |
+| 4 | 静水滴 / Raindrop | 又宽又慢的柔和涟漪 | `#7FD8FF` |
+| 5 | 流星拖尾 / Comet Tail | 亮细环拖着渐淡的柔尾 | `#FFC24A` |
+| 6 | 按键火星 / Key Spark | 只在按键周围闪一团暖橙火星（打字反馈） | `#FF7A00` |
+| 7 | 柔光护盾 / Soft Halo | 按键周围晕开一小圈薄荷色柔光 | `#51FFB0` |
+| 8 | 脉冲星 / Pulsar | 亮窄环领跑，两道较弱尾环跟随 | `#7DF9FF` |
+
+参数与效果模型见 [docs/EFFECTS.zh-CN.md](docs/EFFECTS.zh-CN.md)。
 
 ## 状态与兼容性
 
-- 已验证：**Aura Creator 4.7.4.0**、Windows 11（150% 缩放）、**G815LW** 键盘（117 个 LED，`WDL_NB_KB_RGB_LIGHTING`）。
-- LED 映射与键盘型号绑定，目前只带 G815LW 的已验证模板；其他键盘见 [docs/PORTING.zh-CN.md](docs/PORTING.zh-CN.md)。
+- 已验证：**Aura Creator 4.7.4.0**、Windows 11（150% 缩放）、**G815LW** 配置（117 个 LED：98 个按键 + 19 个边缘/辅助灯，`WDL_NB_KB_RGB_LIGHTING`）。
+- 单峰（18 节点）、双峰（35 节点）、三峰（52 节点）脚本均已实测注入并被 LightingService 接受（`Apply Success`）；预览是校准过的近似模拟，最终观感以键盘为准。
+- **设备 Profile 抽象**：所有设备相关内容都放在 `profiles/<id>/` 下。目前只带并验证了 `profiles/G815LW/`；无小键盘或其他配列/型号可按 [docs/PORTING.zh-CN.md](docs/PORTING.zh-CN.md) 增加 profile，无需改代码。
 - Aura Creator 升级可能改变界面自动化控件或工程/脚本格式导致失效，请视为实验性工具。
 - 依赖：Windows 10/11、已安装 Aura Creator 4.7.x、Windows PowerShell 5.1、.NET Framework 4.x（`csc.exe`，Win10/11 自带，仅编译 exe 时需要）。
 - 不需要 Python、不需要管理员权限、没有后台服务、不联网。
@@ -25,55 +49,53 @@
 ## 快速开始
 
 ```powershell
-# 1. 克隆仓库后编译两个 exe，并生成 live 用的 ripple_effect.xml
+# 1. 克隆仓库后编译两个 exe，并初始化 live 用的 ripple_effect.xml
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-`build.ps1` 会在仓库根目录生成 `AuraRippleColor.exe`（色彩窗口）和 `inject_ripple.exe`（覆盖注入器）。如果根目录没有 `ripple_effect.xml`，会从 `template/ripple_effect.xml`（默认纯白）复制一份。
+`build.ps1` 会在仓库根目录生成 `AuraRippleColor.exe`（Aura FX Lab 窗口）和 `inject_ripple.exe`（覆盖注入器）。如果根目录没有 `ripple_effect.xml`，会从 G815LW profile 的纯白基础脚本（`profiles/G815LW/effect_base.xml`）复制一份。
 
 2. **确保 Aura Creator 里有一个名为 `ripple_probe` 的工程。**
    - 关闭 Aura Creator；
-   - 把 `template\ripple_probe.project.xml` 复制为
+   - 把 `profiles\G815LW\ripple_probe.project.xml` 复制为
      `%LOCALAPPDATA%\Packages\<AuraCreator 包家族名>\LocalState\UserFiles\ripple_probe.xml`
      （包家族名通常是 `B9ECED6F.AURACreator_qmba6cd70vzyy`；apply 脚本会用 `Get-AppxPackage` 自动探测）；
    - 打开 Aura Creator，在右上角工程下拉框选中 `ripple_probe`。
-   - 该工程文件来自一台同时有 G815LW 键盘、ROG GLADIUS II CORE 鼠标和 Wallpaper 的机器。如果你的系统加载不正常，请按 [docs/PORTING.zh-CN.md](docs/PORTING.zh-CN.md) 用自己的键盘新建 Ripple 工程并存为 `ripple_probe`。
+   - 该工程文件来自一台同时有 G815LW 键盘、ROG GLADIUS II CORE 鼠标和 Wallpaper 的机器。如果你的系统加载不正常，请按 [docs/PORTING.zh-CN.md](docs/PORTING.zh-CN.md) 用自己的设备新建 Ripple 工程并存为 `ripple_probe`。
 
-3. **运行 `AuraRippleColor.exe`**，选好颜色点 **确定**。
+3. **运行 `AuraRippleColor.exe`**，点选效果卡片，按需调整颜色，点 **应用**。
 
    后续流程：
-   - 只把颜色（HSL）写入 `ripple_effect.xml` 的 `<initColor>`，不动波形；
+   - 窗口基于 profile 的基础脚本，合成“选中效果 + 当前颜色”的脚本（length、freq、duration、波形节点、initColor）；
    - `scripts/apply_ripple.ps1`：Aura Creator 没打开会自动启动，最小化会自动还原并等界面加载完成，确认当前工程是 `ripple_probe`（若当前是 `love` 或其他工程会先切到 `ripple_probe`），然后点击“保存并应用”；
-   - `inject_ripple.exe`：等 Aura Creator 重写完 `LocalState\UserScripts\ripple_probe.xml` 后，用 `ripple_effect.xml` 覆盖并读回校验；
-   - 键盘显示新颜色。
+   - `inject_ripple.exe`：等 Aura Creator 重写完 `LocalState\UserScripts\ripple_probe.xml` 后，用生成的脚本覆盖并读回校验；
+   - 键盘切换到新效果。
 
-   如果 Aura Creator 原本最小化，会在应用期间短暂还原、完成后自动再最小化回去；如果原本没打开，会自动启动并保持打开。失败时窗口会弹提示并还原 `ripple_effect.xml`，当前已生效的灯效不受影响。
-
-4. （可选）给 `AuraRippleColor.exe` 建一个桌面快捷方式。
+   如果 Aura Creator 原本最小化，会在应用期间短暂还原、完成后自动再最小化回去；如果原本没打开，会自动启动并保持打开。失败时窗口会弹提示并还原之前的 `ripple_effect.xml`，当前已生效的灯效不受影响。下次打开窗口会从 live 的 `ripple_effect.xml` 自动识别上次应用的效果和颜色。
 
 > 全新克隆后第一次运行可能会出现 `inject_ripple.exe not found, building it...`：apply 脚本会自动调用 `csc.exe` 从 `src/InjectRipple.cs` 编译注入器。
 
 ## 安全说明
 
 - **绝不保存或修改 `love` 原工程**：`apply_ripple.ps1` 只有确认当前选中的是 `ripple_probe` 才会点“保存并应用”，否则直接报错退出。
-- 仓库不包含任何 ASUS 二进制、DLL 或反汇编代码；只分发本工具自己的源码、文档和两份小 XML 模板。
+- 仓库不包含任何 ASUS 二进制、DLL 或反汇编代码；只分发本工具自己的源码、文档、截图和 profile 数据。
 - 只操作当前用户目录下的本地文件和你自己安装的 Aura Creator 界面；不需要管理员权限、不装服务/驱动、不联网。
 - 同目录的 `inject_log.json` 是最近一次注入日志，成功时包含 `"ok": true`。
 
 ## 命令行
 
 ```powershell
-# 色彩窗口（可用环境变量 AURARIPPLE_LANG=en 或 zh 强制语言；默认跟随 Windows 界面语言）
+# Aura FX Lab 窗口（可用环境变量 AURARIPPLE_LANG=en 或 zh 强制语言；默认跟随 Windows 界面语言）
 .\AuraRippleColor.exe
 
-# 重新注入当前 ripple_effect.xml（自动启动/还原 Aura Creator）
+# 重新注入当前 live 的 ripple_effect.xml（自动启动/还原 Aura Creator）
 powershell -ExecutionPolicy Bypass -File .\scripts\apply_ripple.ps1
 
-# 命令行改色（#RRGGBB、#RGB 或预设名：white red orange yellow green cyan blue purple pink ice warm）
+# 不改波形、只改当前 live 效果的颜色（#RRGGBB、#RGB 或预设名：white red orange yellow green cyan blue purple pink ice warm）
 powershell -ExecutionPolicy Bypass -File .\scripts\set_color.ps1 "#FF3399"
 .\scripts\color-cli.cmd pink
 
-# 只改 ripple_effect.xml 不应用
+# 只改 ripple_effect.xml 里的 initColor 不应用
 powershell -ExecutionPolicy Bypass -File .\scripts\set_color.ps1 purple -NoApply
 ```
 
@@ -82,29 +104,35 @@ powershell -ExecutionPolicy Bypass -File .\scripts\set_color.ps1 purple -NoApply
 ## 仓库结构
 
 ```
-AuraRippleColor.exe        编译产物：色彩窗口（gitignore；由 build.ps1 生成）
-inject_ripple.exe          编译产物：注入器（gitignore；由 build.ps1 生成）
-ripple_effect.xml          下次应用使用的 live 脚本（gitignore；首次由 template/ 复制）
-custom_colors.txt          live 自定义色槽（gitignore；默认紫 + 白）
-inject_log.json            最近一次注入日志（gitignore）
-build.ps1                  用系统自带 csc.exe 编译两个 exe
+AuraRippleColor.exe         编译产物：Aura FX Lab 窗口（gitignore；由 build.ps1 生成）
+inject_ripple.exe           编译产物：注入器（gitignore；由 build.ps1 生成）
+ripple_effect.xml           下次应用使用的 live 脚本（gitignore；首次由 profile 复制）
+custom_colors.txt           live 自定义色槽（gitignore；默认紫 + 白）
+inject_log.json             最近一次注入日志（gitignore）
+build.ps1                   用系统自带 csc.exe 编译两个 exe
 src/
-  AuraRippleColor.cs       取色窗口源码（中/英双语界面）
-  InjectRipple.cs          注入器源码（等写入 → 覆盖 → 校验）
-  app.manifest             DPI 感知 + 通用控件
-  app.ico                  彩色色环图标（自绘原创）
+  AuraRippleColor.cs        程序入口、颜色换算、色环控件
+  MainForm.cs               Aura FX Lab 主窗口：预览、效果卡片、取色器、应用流程
+  Effects.cs                8 个效果目录、波形数学、节点生成、脚本合成、profile 加载
+  Preview.cs                设备布局加载 + 虚拟键盘动画预览控件
+  InjectRipple.cs           注入器源码（等写入 → 覆盖 → 校验）
+  app.manifest              DPI 感知 + 通用控件
+  app.ico                   彩色色环图标（自绘原创）
 scripts/
-  apply_ripple.ps1         启动/还原 Aura Creator、等界面就绪、选择 ripple_probe、应用
-  uia_invoke.ps1           UIA 点击按钮（InvokePattern → LegacyIAccessible → 鼠标回退）
-  set_color.ps1            十六进制/预设色 → HSL initColor，并调用 apply
-  color-cli.cmd            set_color.ps1 的命令行包装
-template/
-  ripple_effect.xml        G815LW 单环波纹脚本模板，initColor = 纯白
-  ripple_probe.project.xml 创建 ripple_probe 工程所用的 Aura Creator 工程文件
+  apply_ripple.ps1          启动/还原 Aura Creator、等界面就绪、选择 ripple_probe、应用
+  uia_invoke.ps1            UIA 点击按钮（InvokePattern → LegacyIAccessible → 鼠标回退）
+  set_color.ps1             十六进制/预设色 → HSL initColor，并调用 apply
+  color-cli.cmd             set_color.ps1 的命令行包装
+profiles/G815LW/
+  profile.ini               profile 元数据（id、设备型号/csv、文件名）
+  layout.csv                key,gx,gy,name（117 个 LED，派生自 Aura Creator 的 WDL_G815LW.csv）
+  effect_base.xml           G815LW 的 CustomLinearWave 基础脚本（纯白涟漪、纯白）
+  ripple_probe.project.xml  创建 ripple_probe 工程所用的 Aura Creator 工程文件
 docs/
-  HOW_IT_WORKS.zh-CN.md    波形、颜色与注入时序原理
-  PORTING.zh-CN.md         其他键盘/新版本的适配方法
-  screenshots/             色彩窗口截图（中/英）
+  EFFECTS.zh-CN.md          效果模型、全部参数、如何新增/微调效果
+  HOW_IT_WORKS.zh-CN.md     波形、颜色、注入时序与预览原理
+  PORTING.zh-CN.md          其他键盘的 profile 适配 / 其他 Aura Creator 版本
+  screenshots/              Aura FX Lab 窗口截图（中/英）
 ```
 
 ## 会涉及的 Aura Creator 文件
