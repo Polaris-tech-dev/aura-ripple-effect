@@ -72,9 +72,23 @@ The preview is an approximation calibrated for G815LW; the keyboard is the final
 3. Rebuild: `powershell -ExecutionPolicy Bypass -File .\build.ps1`.
 4. Run `AuraRippleColor.exe`, select the new card and click **Apply**. Check `inject_log.json` for `"ok": true`.
 
+## Project presets (My presets)
+
+`profiles/<id>/presets/<name>/` stores a ready Aura Creator script (`script.xml`) plus `preset.ini`. `src/Presets.cs` parses the queue layers, exposes independent recolorable targets (each target effect's `initColor` is patched separately), derives lighter follower layers from the first target (`lighter_effects` + `lighter_boost`, added to HSL lightness) and samples the layers for the preview.
+
+Layer priority follows Aura Creator: earlier queue entries / lower `layer` indexes are **upper** layers and win on shared keys. In `profiles/G815LW/presets/heartbeat/`:
+
+- top → `Comet3` (流星 / Comet, recolorable, default `#FFFFFF`);
+- `Strobing4` (爱心 / Heart, flashing, recolorable, default `#FF00CA`);
+- `Static3` (36-key steady white outer ring; below the heart so the heart's bottom-row keys are not covered);
+- `Static2` (top 5 auxiliary LEDs) and `Static0` (12 edge LEDs), both lighter followers of the heart color (`+0.235` lightness);
+- `Static1` (2-zone mouse layer, not shown on the keyboard preview).
+
+Color targets are configured per preset in `preset.ini` (`color_effect`, `default_color`, then optional `color2_effect`, `color2_default`, `color2_zh`, `color2_en`, ...). The original `UserFiles\love.xml` is never modified.
+
 ## Not in this version
 
-- More than one color per effect (separate color slots / rainbow rings) — needs more experiments with wave slots.
+- More than one color per key-press effect (separate color slots / rainbow rings) — needs more experiments with wave slots. (Project presets can already patch multiple layers; see above.)
 - Linear / column / row scan transforms.
 - Ambient background effects layered under the key-press effect.
 - External JSON preset packs and community effect sharing.

@@ -233,7 +233,16 @@ namespace AuraRippleColor
 
         private KeyboardPreview keyPreview;
         private EffectGallery gallery;
-        private Label lblEffName, lblEffDesc, lblEffMeta;
+        private ProjectGallery presetGallery;
+        private Label lblHint, lblEffName, lblEffDesc, lblEffMeta, lblColorTarget;
+        private Button btnTabEffects, btnTabPresets;
+        private readonly List<Button> targetButtons = new List<Button>();
+        private List<ProjectPreset> projectPresets;
+        private ProjectPreset currentPreset;
+        private bool presetMode = false;
+        private Color effectColor = Color.White;
+        private Color[] presetColors = new Color[0];
+        private int selectedColorTarget = 0;
         private ColorWheel wheel;
         private Panel colorSwatch;
         private Panel boxR, boxG, boxB;
@@ -281,6 +290,8 @@ namespace AuraRippleColor
                 return;
             }
 
+            projectPresets = ProjectPresetCatalog.LoadAll(profile.Directory);
+
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
             ClientSize = new Size(1048, 752);
@@ -302,18 +313,45 @@ namespace AuraRippleColor
 
             int effIdx = 0;
             Color initial = Color.White;
+            int presetIdx = -1;
+            Color[] initialPresetColors = null;
             string liveText = null;
             try { if (File.Exists(scriptPath)) liveText = File.ReadAllText(scriptPath); }
             catch { }
             if (liveText != null)
             {
-                int m = ScriptBuilder.MatchEffect(liveText);
-                if (m >= 0) effIdx = m;
-                Color c;
-                if (ScriptBuilder.TryReadInitColor(liveText, out c)) initial = c;
+                for (int i = 0; i < projectPresets.Count; i++)
+                {
+                    Color[] pc;
+                    if (projectPresets[i].Matches(liveText, out pc))
+                    {
+                        presetIdx = i;
+                        initialPresetColors = pc;
+                        break;
+                    }
+                }
+                if (presetIdx < 0)
+                {
+                    int m = ScriptBuilder.MatchEffect(liveText);
+                    if (m >= 0) effIdx = m;
+                    Color c;
+                    if (ScriptBuilder.TryReadInitColor(liveText, out c)) initial = c;
+                }
             }
-            SelectEffect(effIdx, false);
-            SetColor(initial);
+            if (presetIdx >= 0)
+            {
+                currentPreset = projectPresets[presetIdx];
+                presetGallery.SelectIndex(presetIdx, false);
+                presetColors = initialPresetColors ?? currentPreset.DefaultColors();
+                selectedColorTarget = 0;
+                SelectPreset(presetIdx, false);
+            }
+            else
+            {
+                ShowPresetMode(false);
+                SelectEffect(effIdx, false);
+                SetColor(initial);
+            }
         }
 
         private string T(string zhText, string enText)
@@ -383,7 +421,7 @@ namespace AuraRippleColor
             keyPreview.Size = new Size(384, 150);
             Controls.Add(keyPreview);
 
-            Label lblHint = new Label();
+            lblHint = new Label();
             lblHint.Text = T("点击虚拟键盘上的任意按键，可从该键触发预览", "Click any key on the preview to trigger the effect from it");
             lblHint.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             lblHint.ForeColor = Color.FromArgb(120, 132, 148);
@@ -393,25 +431,37 @@ namespace AuraRippleColor
             lblHint.TextAlign = ContentAlignment.MiddleLeft;
             Controls.Add(lblHint);
 
-            Label lblSec = new Label();
-            lblSec.Text = T("按键特效", "KEY-PRESS EFFECTS");
-            lblSec.Font = new Font("Microsoft YaHei UI", zh ? 10.5F : 9.5F, FontStyle.Bold, GraphicsUnit.Point);
-            lblSec.ForeColor = Color.FromArgb(205, 216, 230);
-            lblSec.AutoSize = true;
-            lblSec.Location = new Point(24, 202);
-            Controls.Add(lblSec);
+            btnTabEffects = MakeButton(T("按键特效 · " + EffectCatalog.All.Length, "Key effects · " + EffectCatalog.All.Length), new Point(24, 198), new Size(187, 28), 9.5F);
+            btnTabEffects.Click += delegate { if (!busy) SwitchToEffects(); };
+            Controls.Add(btnTabEffects);
+
+            btnTabPresets = MakeButton(T("我的预设 · " + projectPresets.Count, "My presets · " + projectPresets.Count), new Point(217, 198), new Size(191, 28), 9.5F);
+            btnTabPresets.Click += delegate { if (!busy) SwitchToPresets(); };
+            if (projectPresets.Count == 0) btnTabPresets.Enabled = false;
+            Controls.Add(btnTabPresets);
 
             gallery = new EffectGallery(zh);
-            gallery.Location = new Point(24, 228);
-            gallery.Size = new Size(384, 148);
+            gallery.Location = new Point(24, 230);
+            gallery.Size = new Size(384, 146);
             gallery.SelectedIndexChanged += delegate { SelectEffect(gallery.SelectedIndex, true); };
             Controls.Add(gallery);
+
+            presetGallery = new ProjectGallery(zh, projectPresets);
+            presetGallery.Location = new Point(24, 230);
+            presetGallery.Size = new Size(384, 146);
+            presetGallery.Visible = false;
+            presetGallery.SelectedIndexChanged += delegate
+            {
+                if (busy || !presetMode) return;
+                SelectPreset(presetGallery.SelectedIndex, true);
+            };
+            Controls.Add(presetGallery);
 
             lblEffName = new Label();
             lblEffName.Font = new Font("Microsoft YaHei UI", 12F, FontStyle.Bold, GraphicsUnit.Point);
             lblEffName.ForeColor = Color.White;
             lblEffName.AutoSize = false;
-            lblEffName.Size = new Size(384, 28);
+            lblEffName.Size = new Size(384, 26);
             lblEffName.Location = new Point(24, 388);
             lblEffName.TextAlign = ContentAlignment.MiddleLeft;
             Controls.Add(lblEffName);
@@ -420,18 +470,29 @@ namespace AuraRippleColor
             lblEffDesc.Font = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point);
             lblEffDesc.ForeColor = Color.FromArgb(172, 184, 200);
             lblEffDesc.AutoSize = false;
-            lblEffDesc.Size = new Size(384, 48);
-            lblEffDesc.Location = new Point(24, 418);
+            lblEffDesc.Size = new Size(384, 62);
+            lblEffDesc.Location = new Point(24, 414);
             Controls.Add(lblEffDesc);
 
             lblEffMeta = new Label();
             lblEffMeta.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
             lblEffMeta.ForeColor = Color.FromArgb(118, 130, 148);
             lblEffMeta.AutoSize = false;
-            lblEffMeta.Size = new Size(384, 22);
-            lblEffMeta.Location = new Point(24, 468);
+            lblEffMeta.Size = new Size(384, 20);
+            lblEffMeta.Location = new Point(24, 480);
             lblEffMeta.TextAlign = ContentAlignment.MiddleLeft;
             Controls.Add(lblEffMeta);
+
+            lblColorTarget = new Label();
+            lblColorTarget.Text = T("快捷改色图层（点选后用右侧取色器）", "Recolor layer (select, then use the right-hand picker)");
+            lblColorTarget.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+            lblColorTarget.ForeColor = Color.FromArgb(130, 142, 160);
+            lblColorTarget.AutoSize = false;
+            lblColorTarget.Size = new Size(384, 18);
+            lblColorTarget.Location = new Point(24, 506);
+            lblColorTarget.TextAlign = ContentAlignment.MiddleLeft;
+            lblColorTarget.Visible = false;
+            Controls.Add(lblColorTarget);
 
             // ---------------- right column: color picker ----------------
             wheel = new ColorWheel();
@@ -599,6 +660,7 @@ namespace AuraRippleColor
 
             AcceptButton = btnOk;
             CancelButton = btnCancel;
+            StyleTabs();
         }
 
         private Label AddLabel(string text, float size, Point loc)
@@ -709,6 +771,149 @@ namespace AuraRippleColor
             }
         }
 
+        private void StyleTab(Button b, bool active)
+        {
+            if (b == null) return;
+            b.UseVisualStyleBackColor = false;
+            b.BackColor = active ? Color.FromArgb(44, 52, 68) : Color.FromArgb(34, 37, 44);
+            b.ForeColor = active ? Color.White : Color.FromArgb(160, 172, 188);
+            b.FlatAppearance.BorderColor = active ? Color.FromArgb(108, 200, 255) : Color.FromArgb(60, 66, 78);
+            b.FlatAppearance.BorderSize = active ? 2 : 1;
+        }
+
+        private void StyleTabs()
+        {
+            StyleTab(btnTabEffects, !presetMode);
+            StyleTab(btnTabPresets, presetMode);
+        }
+
+        private void UpdateModeInfo()
+        {
+            if (presetMode && currentPreset != null)
+            {
+                string second = zh ? currentPreset.En.ToUpperInvariant() : currentPreset.Zh;
+                lblEffName.Text = currentPreset.Name(zh) + "  ·  " + second;
+                lblEffDesc.Text = currentPreset.Desc(zh);
+                lblEffMeta.Text = currentPreset.Meta(zh);
+            }
+            else if (currentEffect != null)
+            {
+                string second = zh ? currentEffect.En.ToUpperInvariant() : currentEffect.Zh;
+                lblEffName.Text = currentEffect.Name(zh) + "  ·  " + second;
+                lblEffDesc.Text = currentEffect.Desc(zh);
+                lblEffMeta.Text = currentEffect.Meta(zh);
+            }
+        }
+
+        private void EnsureTargetButtons()
+        {
+            if (currentPreset == null) return;
+            while (targetButtons.Count < currentPreset.ColorTargets.Count)
+            {
+                int idx = targetButtons.Count;
+                Button b = MakeButton("", new Point(24, 528), new Size(187, 34), 9.5F);
+                b.Click += delegate { if (!busy && presetMode) SelectColorTarget(idx); };
+                b.Visible = false;
+                Controls.Add(b);
+                targetButtons.Add(b);
+            }
+        }
+
+        private void UpdateTargetButtons()
+        {
+            if (lblColorTarget == null) return;
+            bool has = presetMode && currentPreset != null && currentPreset.ColorTargets.Count > 0;
+            lblColorTarget.Visible = has;
+            if (!has)
+            {
+                for (int i = 0; i < targetButtons.Count; i++) targetButtons[i].Visible = false;
+                return;
+            }
+            EnsureTargetButtons();
+            int n = currentPreset.ColorTargets.Count;
+            const int gap = 6;
+            int w = (384 - (n - 1) * gap) / n;
+            for (int i = 0; i < targetButtons.Count; i++)
+            {
+                Button b = targetButtons[i];
+                b.Visible = i < n;
+                if (i >= n) continue;
+                b.Location = new Point(24 + i * (w + gap), 528);
+                b.Size = new Size(w, 34);
+                Color c = i < presetColors.Length ? presetColors[i] : currentPreset.ColorTargets[i].DefaultColor;
+                b.Text = currentPreset.ColorTargets[i].Name(zh) + "  " + ColorMath.Hex(c);
+                StyleTab(b, i == selectedColorTarget);
+                b.Enabled = !busy;
+            }
+        }
+
+        private void SelectColorTarget(int idx)
+        {
+            if (!presetMode || currentPreset == null || idx < 0 || idx >= presetColors.Length) return;
+            selectedColorTarget = idx;
+            UpdateTargetButtons();
+            SetColor(presetColors[idx]);
+        }
+
+        private void ShowPresetMode(bool on)
+        {
+            presetMode = on && projectPresets != null && projectPresets.Count > 0;
+            if (presetMode && currentPreset == null) currentPreset = projectPresets[0];
+            if (presetMode && (presetColors == null || presetColors.Length != currentPreset.ColorTargets.Count))
+            {
+                presetColors = currentPreset.DefaultColors();
+                selectedColorTarget = 0;
+            }
+            if (gallery != null) gallery.Visible = !presetMode;
+            if (presetGallery != null) presetGallery.Visible = presetMode;
+            if (keyPreview != null && presetMode) keyPreview.SetPreset(currentPreset, presetColors, true);
+            if (lblHint != null)
+            {
+                lblHint.Text = presetMode
+                    ? T("心跳节奏：选图层改色；边缘与顶部 5 灯随爱心变浅，外圈白光", "Heartbeat: pick a layer; edge + top 5 lights follow heart lighter")
+                    : T("点击虚拟键盘上的任意按键，可从该键触发预览", "Click any key on the preview to trigger the effect from it");
+            }
+            UpdateModeInfo();
+            UpdateTargetButtons();
+            StyleTabs();
+        }
+
+        private void SwitchToEffects()
+        {
+            if (!presetMode && currentEffect != null) return;
+            ShowPresetMode(false);
+            SelectEffect(selectedEffectIndex, false);
+            SetColor(effectColor);
+        }
+
+        private void SwitchToPresets()
+        {
+            if (projectPresets == null || projectPresets.Count == 0 || presetMode) return;
+            int idx = presetGallery.SelectedIndex;
+            if (idx < 0 || idx >= projectPresets.Count) idx = 0;
+            SelectPreset(idx, false);
+        }
+
+        private void SelectPreset(int idx, bool resetColors)
+        {
+            if (idx < 0 || idx >= projectPresets.Count) return;
+            bool changed = currentPreset != projectPresets[idx];
+            currentPreset = projectPresets[idx];
+            if (presetGallery.SelectedIndex != idx) presetGallery.SelectedIndex = idx;
+            if (resetColors || changed || presetColors == null || presetColors.Length != currentPreset.ColorTargets.Count)
+            {
+                presetColors = currentPreset.DefaultColors();
+                selectedColorTarget = 0;
+            }
+            if (selectedColorTarget < 0 || selectedColorTarget >= presetColors.Length) selectedColorTarget = 0;
+            if (!presetMode) ShowPresetMode(true);
+            keyPreview.SetPreset(currentPreset, presetColors, true);
+            UpdateModeInfo();
+            UpdateTargetButtons();
+            if (presetColors.Length > 0) SetColor(presetColors[selectedColorTarget]);
+            else keyPreview.SetPresetColors(presetColors);
+        }
+
         private void SelectEffect(int idx, bool applyDefaultColor)
         {
             if (idx < 0 || idx >= EffectCatalog.All.Length) idx = 0;
@@ -716,10 +921,7 @@ namespace AuraRippleColor
             currentEffect = EffectCatalog.All[idx];
             if (gallery.SelectedIndex != idx) gallery.SelectedIndex = idx;
             keyPreview.SetEffect(currentEffect, true);
-            string second = zh ? currentEffect.En.ToUpperInvariant() : currentEffect.Zh;
-            lblEffName.Text = currentEffect.Name(zh) + "  ·  " + second;
-            lblEffDesc.Text = currentEffect.Desc(zh);
-            lblEffMeta.Text = currentEffect.Meta(zh);
+            UpdateModeInfo();
             if (applyDefaultColor) SetColor(currentEffect.DefaultColor);
             else keyPreview.SetColor(wheel.SelectedColor);
         }
@@ -802,10 +1004,28 @@ namespace AuraRippleColor
         private void UpdatePreview()
         {
             Color c = wheel.SelectedColor;
+            if (presetMode && currentPreset != null)
+            {
+                if (presetColors == null || presetColors.Length != currentPreset.ColorTargets.Count)
+                {
+                    presetColors = currentPreset.DefaultColors();
+                    selectedColorTarget = 0;
+                }
+                if (selectedColorTarget >= 0 && selectedColorTarget < presetColors.Length) presetColors[selectedColorTarget] = c;
+                UpdateTargetButtons();
+            }
+            else
+            {
+                effectColor = c;
+            }
             colorSwatch.Tag = c;
             colorSwatch.Invalidate();
             lblHex.Text = ColorMath.Hex(c);
-            if (keyPreview != null) keyPreview.SetColor(c);
+            if (keyPreview != null)
+            {
+                if (presetMode) keyPreview.SetPresetColors(presetColors);
+                else keyPreview.SetColor(c);
+            }
         }
 
         private void AddCustomColor(Color c)
@@ -903,12 +1123,21 @@ namespace AuraRippleColor
         private string PatchScript()
         {
             EnsureLiveScript();
-            if (!File.Exists(baseScriptPath))
+            string txt;
+            if (presetMode)
             {
-                throw new Exception(T("找不到设备模板: ", "Cannot find profile base script: ") + baseScriptPath);
+                if (currentPreset == null) throw new Exception(T("没有可用的预设。", "No preset is selected."));
+                txt = currentPreset.BuildScript(presetColors);
             }
-            string baseXml = File.ReadAllText(baseScriptPath);
-            string txt = ScriptBuilder.Build(baseXml, currentEffect, wheel.SelectedColor);
+            else
+            {
+                if (!File.Exists(baseScriptPath))
+                {
+                    throw new Exception(T("找不到设备模板: ", "Cannot find profile base script: ") + baseScriptPath);
+                }
+                string baseXml = File.ReadAllText(baseScriptPath);
+                txt = ScriptBuilder.Build(baseXml, currentEffect, wheel.SelectedColor);
+            }
             string original = null;
             if (File.Exists(scriptPath)) original = File.ReadAllText(scriptPath);
             File.WriteAllText(scriptPath, txt, new UTF8Encoding(true));
@@ -960,6 +1189,10 @@ namespace AuraRippleColor
             btnClearCustom.Enabled = false;
             wheel.Enabled = false;
             gallery.Enabled = false;
+            presetGallery.Enabled = false;
+            btnTabEffects.Enabled = false;
+            btnTabPresets.Enabled = false;
+            for (int i = 0; i < targetButtons.Count; i++) targetButtons[i].Enabled = false;
             keyPreview.Enabled = false;
             lblStatus.ForeColor = Color.FromArgb(140, 200, 255);
             lblStatus.Text = T("正在应用效果，请稍候…（Aura Creator 未打开或最小化时会自动处理）", "Applying effect, please wait... (Aura Creator will be started or restored automatically)");
@@ -990,6 +1223,10 @@ namespace AuraRippleColor
             lblStatus.Text = "";
             wheel.Enabled = true;
             gallery.Enabled = true;
+            presetGallery.Enabled = true;
+            btnTabEffects.Enabled = true;
+            btnTabPresets.Enabled = projectPresets.Count > 0;
+            UpdateTargetButtons();
             keyPreview.Enabled = true;
             btnOk.Enabled = true;
             btnCancel.Enabled = true;

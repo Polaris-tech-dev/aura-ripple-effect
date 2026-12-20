@@ -13,16 +13,23 @@ Aura FX Lab 用于**生成、编辑和管理你自己 Aura Creator 工程的 XML
 - **生成**：根据设备 profile 与效果预设，合成 Aura Creator 脚本 XML（duration、length、freq、波形节点、`initColor`）。
 - **编辑**：切换预设，用取色器或 `scripts/set_color.ps1` 改颜色，在 `src/Effects.cs` 中调参数，管理自定义色槽。
 - **管理**：从 live 的 `ripple_effect.xml` 自动识别上次应用的效果和颜色；应用前备份、失败回滚；记住自定义色槽；支持随时重新应用当前 XML。
-- **预设**：8 个按键触发灯效，并在 G815LW 真实 LED 网格上实时预览。
+- **预设**：8 个按键触发灯效，外加 **我的预设** 页签里的 **心跳节奏 / Heartbeat**（由原 `love` 工程整合的多图层常亮/闪烁/流星脚本，支持按图层分别改色）。
 
 本项目**不是**破解工具、DRM 绕过工具、刷机工具、Aura Creator 修改版或服务替代品：不修改 ASUS 的二进制文件或服务，不绕过授权或付费功能，不需要管理员权限，也不联网。它只配合你自己已安装的 Aura Creator，以及你自己创建/导入的 `ripple_probe`（Ripple 效果）工程使用。点击“应用”时，程序通过 Windows UI Automation 触发 Aura Creator 自身的**保存并应用**按钮，并把生成好的 XML 写入你当前用户目录下的脚本文件；完整说明和限制见 [DISCLAIMER.md](DISCLAIMER.md) 与 [docs/HOW_IT_WORKS.zh-CN.md](docs/HOW_IT_WORKS.zh-CN.md)。
 
 ## 功能
 
 - **8 个按键触发特效**（全部基于 Aura Creator 的 `CustomLinearWave` 径向波）：不按键时全黑，按哪个键就从哪个键的位置起效。
-- **虚拟键盘实时预览**：使用 G815LW 的真实键位网格（117 个 LED）渲染；点击预览里的任意按键，就从那个键重新触发当前效果。
-- **取色器**：色环、饱和度/明度方块、RGB 输入、预设菜单、标准色块、自定义色槽。每个效果有自己的默认色，也可以随意改成任意颜色。
-- **一键应用**：把“选中的效果 + 当前颜色”合成为脚本，复用 Aura Creator 的“保存并应用”链路注入；自动启动/还原 Aura Creator，只保存 `ripple_probe` 工程。
+- **虚拟键盘物理键帽实时预览**：按物理坐标 `px,py` 绘制 G815LW 的真实键帽（117 个 LED，带真实键宽/键高），波纹距离仍按逻辑灯效网格 `gx,gy` 计算。点击预览里的任意按键即可从该键触发当前按键特效；同一画布也用于预览“我的预设”图层。
+- **取色器**：色环、饱和度/明度方块、RGB 输入、预设菜单、标准色块、自定义色槽。每个按键效果有自己的默认色，也可以随意改成任意颜色。
+- **我的预设：心跳节奏 / Heartbeat**：保存在 `profiles/G815LW/presets/heartbeat/` 的 `love` 生成脚本副本，经 `ripple_probe` 载体应用。Aura Creator 中层号越小/队列越靠前越在上层，所以从上到下是 `Comet3` → `Strobing4` → `Static3` → `Static2` → `Static0` → `Static1`：
+  - `Comet3`（22 键流星，可改色，默认 `#FFFFFF`）在爱心**上方**，扫过时会贯穿爱心而不是被挡住；
+  - `Strobing4`（21 键闪烁爱心，可改色，默认 `#FF00CA`）在白圈上方，最底下一排的 `RightMenu` / `Snapshot` 两键属于爱心，不会被白光覆盖；
+  - `Static3`（36 键，整个键盘最外圈，含 F 区和小键盘）常亮白光，位于爱心**下方**；
+  - `Static2`（顶部 5 个辅助灯）和 `Static0`（底部边缘光环 12 灯）同步跟随爱心颜色，同色相/同饱和度、亮度 +0.235；
+  - `Static1`（鼠标 2 区）保持原设计；原 `love.xml` 全程不修改、不保存。
+- **预设独立改色**：在“我的预设”页签，点预览下方的 **爱心 / Heart** 或 **流星 / Comet**，再用右侧取色器改色；两个图层颜色相互独立，底部光环与顶部 5 灯始终同步为爱心的浅色版本。再次打开窗口会从 `ripple_effect.xml` 自动识别两个图层的当前颜色。
+- **一键应用**：把“选中的效果/预设 + 当前颜色”合成为脚本，复用 Aura Creator 的“保存并应用”链路注入；自动启动/还原 Aura Creator，只保存 `ripple_probe` 工程。
 
 | # | 效果 | 手感 | 默认色 |
 |---|---|---|---|
@@ -37,10 +44,16 @@ Aura FX Lab 用于**生成、编辑和管理你自己 Aura Creator 工程的 XML
 
 参数与效果模型见 [docs/EFFECTS.zh-CN.md](docs/EFFECTS.zh-CN.md)。
 
+### 我的预设：心跳节奏 / Heartbeat
+
+![心跳节奏预设（中文界面）](docs/screenshots/heartbeat-zh.png)
+
+英文界面：[docs/screenshots/heartbeat-en.png](docs/screenshots/heartbeat-en.png)
+
 ## 状态与兼容性
 
 - 已验证：**Aura Creator 4.7.4.0**、Windows 11（150% 缩放）、**G815LW** 配置（117 个 LED：98 个按键 + 19 个边缘/辅助灯，`WDL_NB_KB_RGB_LIGHTING`）。
-- 单峰（18 节点）、双峰（35 节点）、三峰（52 节点）脚本均已实测注入并被 LightingService 接受（`Apply Success`）；预览是校准过的近似模拟，最终观感以键盘为准。
+- 单峰（18 节点）、双峰（35 节点）、三峰（52 节点）脚本均已实测注入并被 LightingService 接受（`Apply Success`）；**心跳节奏**预设（6 图层、2 个独立改色目标、流星在爱心之上、爱心在白色外圈之上）也已通过 `ripple_probe` 应用并被接受。预览是校准过的近似模拟，最终观感以键盘为准。
 - **设备 Profile 抽象**：所有设备相关内容都放在 `profiles/<id>/` 下。目前只带并验证了 `profiles/G815LW/`；无小键盘或其他配列/型号可按 [docs/PORTING.zh-CN.md](docs/PORTING.zh-CN.md) 增加 profile，无需改代码。
 - Aura Creator 升级可能改变界面自动化控件或工程/脚本格式导致失效，请视为实验性工具。
 - 依赖：Windows 10/11、已安装 Aura Creator 4.7.x、Windows PowerShell 5.1、.NET Framework 4.x（`csc.exe`，Win10/11 自带，仅编译 exe 时需要）。
@@ -63,7 +76,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
    - 打开 Aura Creator，在右上角工程下拉框选中 `ripple_probe`。
    - 该工程文件来自一台同时有 G815LW 键盘、ROG GLADIUS II CORE 鼠标和 Wallpaper 的机器。如果你的系统加载不正常，请按 [docs/PORTING.zh-CN.md](docs/PORTING.zh-CN.md) 用自己的设备新建 Ripple 工程并存为 `ripple_probe`。
 
-3. **运行 `AuraRippleColor.exe`**，点选效果卡片，按需调整颜色，点 **应用**。
+3. **运行 `AuraRippleColor.exe`**，在 **按键特效** 里点选效果卡片，或切到 **我的预设** 选中 **心跳节奏**，按需调整颜色后点 **应用**。
 
    后续流程：
    - 窗口基于 profile 的基础脚本，合成“选中效果 + 当前颜色”的脚本（length、freq、duration、波形节点、initColor）；
@@ -112,9 +125,11 @@ inject_log.json             最近一次注入日志（gitignore）
 build.ps1                   用系统自带 csc.exe 编译两个 exe
 src/
   AuraRippleColor.cs        程序入口、颜色换算、色环控件
-  MainForm.cs               Aura FX Lab 主窗口：预览、效果卡片、取色器、应用流程
+  MainForm.cs               Aura FX Lab 主窗口：预览、效果/预设卡片、改色图层按钮、取色器、应用流程
   Effects.cs                8 个效果目录、波形数学、节点生成、脚本合成、profile 加载
-  Preview.cs                设备布局加载 + 虚拟键盘动画预览控件
+  Presets.cs                工程预设（preset.ini + script.xml）：图层解析、改色目标、脚本替换、预览采样
+  ProjectGallery.cs         预设卡片画廊（图层颜色块、可改色标记）
+  Preview.cs                设备布局加载 + 物理键帽动画预览控件（按键特效与预设）
   InjectRipple.cs           注入器源码（等写入 → 覆盖 → 校验）
   app.manifest              DPI 感知 + 通用控件
   app.ico                   彩色色环图标（自绘原创）
@@ -125,14 +140,15 @@ scripts/
   color-cli.cmd             set_color.ps1 的命令行包装
 profiles/G815LW/
   profile.ini               profile 元数据（id、设备型号/csv、文件名）
-  layout.csv                key,gx,gy,name（117 个 LED，派生自 Aura Creator 的 WDL_G815LW.csv）
+  layout.csv                key,gx,gy,px,py,name（117 个 LED）：gx,gy 为灯效逻辑网格（算波纹距离），px,py 为物理坐标（画键帽）
   effect_base.xml           G815LW 的 CustomLinearWave 基础脚本（纯白涟漪、纯白）
   ripple_probe.project.xml  创建 ripple_probe 工程所用的 Aura Creator 工程文件
+  presets/heartbeat/        心跳节奏预设：preset.ini（名称、改色目标、浅色跟随图层、亮度增量）+ script.xml（6 效果脚本）
 docs/
   EFFECTS.zh-CN.md          效果模型、全部参数、如何新增/微调效果
   HOW_IT_WORKS.zh-CN.md     波形、颜色、注入时序与预览原理
   PORTING.zh-CN.md          其他键盘的 profile 适配 / 其他 Aura Creator 版本
-  screenshots/              Aura FX Lab 窗口截图（中/英）
+  screenshots/              Aura FX Lab 窗口截图（中/英）+ 心跳节奏预设截图
 ```
 
 ## 会涉及的 Aura Creator 文件

@@ -13,16 +13,23 @@ Aura FX Lab helps you **generate, edit and manage the XML script of your own Aur
 - **Generate** — composes an Aura Creator script XML from a device profile plus an effect preset (duration, length, frequency, waveform nodes, `initColor`).
 - **Edit** — switch presets, change colors with the picker or `scripts/set_color.ps1`, tune effect parameters in `src/Effects.cs`, and manage custom swatches.
 - **Manage** — detects the applied preset and color from the live `ripple_effect.xml`, backs it up and rolls back on failure, remembers custom swatches, and re-applies the live XML on demand.
-- **Presets** — eight ready-to-use key-press effects with a live preview on the real G815LW LED grid.
+- **Presets** — eight ready-to-use key-press effects, plus the **My Presets** tab with **心跳节奏 / Heartbeat** integrated from the original `love` project (multi-layer static/flash/comet script with per-layer color targets).
 
 It is **not** a crack, DRM bypass, firmware tool, modified build of Aura Creator or a replacement service. It does not modify ASUS binaries or services, does not bypass licensing or paid features, requires no administrator rights and never touches the network. It only works with your own installed copy of Aura Creator and a `ripple_probe` Ripple project that you create or import. Applying an edited XML uses Windows UI Automation to trigger Aura Creator's own **Save and Apply** button and writes the generated XML to your own per-user script file; the details and limitations are documented in [DISCLAIMER.md](DISCLAIMER.md) and [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md).
 
 ## What it does
 
 - **8 key-press effects** built on Aura Creator's custom radial waveform (`CustomLinearWave`): press a key and the effect reacts from that key's position. No key pressed = black keyboard.
-- **Live preview** on a virtual keyboard that uses the real G815LW LED grid (117 LEDs). Click any key on the preview to trigger the selected effect from that key.
+- **Live physical-keyboard preview**: renders the real G815LW keycaps from physical coordinates (`px,py`, 117 LEDs, realistic key widths/heights) while wave distances use the logical lighting grid (`gx,gy`). Click any key on the preview to trigger the selected key-press effect from that key; the same canvas previews My Presets layers.
 - **Color picker**: color ring, saturation/brightness square, RGB inputs, presets, standard swatches and custom swatches. Each effect has its own default color; you can override it freely.
-- **Apply in one click**: the effect + color are written to `ripple_effect.xml` and applied through Aura Creator's Save and Apply flow; Aura Creator is started/restored automatically and only the `ripple_probe` project is ever saved.
+- **My Presets — 心跳节奏 / Heartbeat**: a copied/generated script from the original `love` project stored in `profiles/G815LW/presets/heartbeat/`, applied through the `ripple_probe` carrier. Aura Creator treats earlier queue entries / lower `layer` indexes as upper layers, so the stack from top to bottom is `Comet3` → `Strobing4` → `Static3` → `Static2` → `Static0` → `Static1`:
+  - `Comet3` (22-key comet, recolorable, default `#FFFFFF`) is on **top** of the heart, so it passes through the heart instead of being blocked;
+  - `Strobing4` (21-key flashing heart, recolorable, default `#FF00CA`) sits above the white ring, so its bottom-row keys (`RightMenu` / `Snapshot`) are never covered by white;
+  - `Static3` (36 keys, the whole keyboard outer ring including the F-row and numpad) is steady white and sits **below** the heart;
+  - `Static2` (top 5 auxiliary lights, 5 LEDs) and `Static0` (edge ring, 12 LEDs) both follow the heart color with the same hue/saturation and +0.235 lightness;
+  - `Static1` (2-zone mouse layer) stays as designed and the original `love.xml` is never modified or saved.
+- **Independent preset colors**: in My Presets, click **爱心 / Heart** or **流星 / Comet** under the preview and use the color picker. The two target colors are independent; edge ring and top 5 lights stay synced to the heart's lighter shade. Opening the window auto-detects both colors from the live `ripple_effect.xml`.
+- **Apply in one click**: the effect/preset + selected color(s) are written to `ripple_effect.xml` and applied through Aura Creator's Save and Apply flow; Aura Creator is started/restored automatically and only the `ripple_probe` project is ever saved.
 
 | # | Effect | Feel | Default color |
 |---|---|---|---|
@@ -37,10 +44,16 @@ It is **not** a crack, DRM bypass, firmware tool, modified build of Aura Creator
 
 Parameters and the effect model are documented in [docs/EFFECTS.md](docs/EFFECTS.md).
 
+### My Presets: 心跳节奏 / Heartbeat
+
+![Heartbeat preset, English UI](docs/screenshots/heartbeat-en.png)
+
+Chinese UI: [docs/screenshots/heartbeat-zh.png](docs/screenshots/heartbeat-zh.png)
+
 ## Status and compatibility
 
 - Tested with **Aura Creator 4.7.4.0** on Windows 11 (150% DPI) with the **G815LW** profile (117 LEDs: 98 keys + 19 edge/aux LEDs, `WDL_NB_KB_RGB_LIGHTING`).
-- Single-peak (18 nodes), double-peak (35 nodes) and triple-peak (52 nodes) scripts were injected and accepted by LightingService (`Apply Success`). The preview is a calibrated approximation; real keyboard look is the reference.
+- Single-peak (18 nodes), double-peak (35 nodes) and triple-peak (52 nodes) scripts were injected and accepted by LightingService (`Apply Success`). The **Heartbeat** preset (6 layers, 2 independent color targets, comet above heart, heart above the white outer ring) was applied through `ripple_probe` and accepted the same way. The preview is a calibrated approximation; real keyboard look is the reference.
 - **Device profiles**: everything device-specific lives in `profiles/<id>/`. Only `profiles/G815LW/` is included and tested; layouts without a numpad or with a different key count can be added as new profiles without touching code — see [docs/PORTING.md](docs/PORTING.md).
 - Aura Creator updates can change its UI Automation IDs or project/script format and break this tool. Treat it as experimental.
 - Requirements: Windows 10/11, Aura Creator 4.7.x, Windows PowerShell 5.1, .NET Framework 4.x (`csc.exe`, included with Windows 10/11; only needed to build).
@@ -63,7 +76,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
    - Start Aura Creator and select `ripple_probe` in the top-right project dropdown.
    - This project file was exported on a machine with a G815LW keyboard, a ROG GLADIUS II CORE mouse and a Wallpaper device. If it does not fit your setup, create your own Ripple project as described in [docs/PORTING.md](docs/PORTING.md) and save it as `ripple_probe`.
 
-3. **Run `AuraRippleColor.exe`**, pick an effect card, adjust the color if you like, click **Apply**.
+3. **Run `AuraRippleColor.exe`**, pick an effect card in **Key effects** or open **My presets** and pick **Heartbeat**, adjust the color(s) if you like, click **Apply**.
 
    What happens next:
    - the window composes the script for the selected effect + color (length, frequency, duration, waveform nodes, `initColor`) on top of the profile's base script;
@@ -112,9 +125,11 @@ inject_log.json              last injector log (gitignored)
 build.ps1                    builds both executables with the .NET Framework csc.exe
 src/
   AuraRippleColor.cs         entry point, color math, color wheel control
-  MainForm.cs                Aura FX Lab window: preview, effect gallery, color picker, apply flow
+  MainForm.cs                Aura FX Lab window: preview, effect/preset galleries, color targets, color picker, apply flow
   Effects.cs                 8-effect catalog, waveform math, node builder, script composer, profile loader
-  Preview.cs                 device layout loader + animated virtual keyboard preview control
+  Presets.cs                 project presets (preset.ini + script.xml): layer parsing, color targets, script patching, preview sampling
+  ProjectGallery.cs          preset card gallery (layer color chips, recolorable markers)
+  Preview.cs                 device layout loader + animated physical-keyboard preview control (effects and presets)
   InjectRipple.cs            injector source (wait for write -> overwrite -> verify)
   app.manifest               DPI awareness + common controls
   app.ico                    color-ring application icon (original artwork)
@@ -125,14 +140,15 @@ scripts/
   color-cli.cmd              thin wrapper around set_color.ps1
 profiles/G815LW/
   profile.ini                profile metadata (id, device model/csv, file names)
-  layout.csv                 key,gx,gy,name for the 117 LEDs (derived from Aura Creator's WDL_G815LW.csv)
+  layout.csv                 key,gx,gy,px,py,name for the 117 LEDs: logical grid (gx,gy) for wave distances, physical (px,py) for rendering
   effect_base.xml            G815LW CustomLinearWave base script (Pure Ripple, pure white)
   ripple_probe.project.xml   Aura Creator project file used to create the ripple_probe project
+  presets/heartbeat/         Heartbeat preset: preset.ini (names, color targets, lighter layers, boost) + script.xml (6-effect script)
 docs/
   EFFECTS.md                 effect model, all parameters, how to add or tune effects
   HOW_IT_WORKS.md            how the wave, the color, the injection and the preview work
   PORTING.md                 how to add device profiles for other keyboards / Aura Creator versions
-  screenshots/               Aura FX Lab window (Chinese and English)
+  screenshots/               Aura FX Lab window (Chinese and English) + Heartbeat preset screenshots
 ```
 
 ## Files Aura Creator touches

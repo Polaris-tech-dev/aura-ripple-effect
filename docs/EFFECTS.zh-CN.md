@@ -72,9 +72,23 @@ EffectDef { Id, Zh, En, DescZh, DescEn, MetaZh, MetaEn, DefaultColorHex,
 3. 重新编译：`powershell -ExecutionPolicy Bypass -File .\build.ps1`。
 4. 运行 `AuraRippleColor.exe`，选中新卡片点“应用”；检查 `inject_log.json` 是否 `"ok": true`。
 
+## 工程预设（我的预设）
+
+`profiles/<id>/presets/<name>/` 保存一份现成的 Aura Creator 脚本（`script.xml`）与 `preset.ini`。`src/Presets.cs` 解析队列图层，提供相互独立的可改色目标（分别替换各目标效果的 `initColor`），按第一个目标派生浅色跟随图层（`lighter_effects` + `lighter_boost`，叠加到 HSL 亮度），并为预览采样各图层。
+
+图层优先级与 Aura Creator 行为一致：队列越靠前 / `layer` 号越小的图层越在**上层**，重叠键以上层为准。在 `profiles/G815LW/presets/heartbeat/` 里：
+
+- 最上层 → `Comet3`（流星 / Comet，可改色，默认 `#FFFFFF`）；
+- `Strobing4`（爱心 / Heart，闪烁，可改色，默认 `#FF00CA`）；
+- `Static3`（36 键常亮白色外圈，位于爱心下方，不盖住爱心最底下一排两键）；
+- `Static2`（顶部 5 个辅助灯）与 `Static0`（12 灯底部边缘光环）同步跟随爱心变浅（HSL 亮度 +0.235）；
+- `Static1`（鼠标 2 区，不在键盘预览里显示）。
+
+改色目标按预设写在 `preset.ini`：`color_effect`、`default_color`，以及可选的 `color2_effect`、`color2_default`、`color2_zh`、`color2_en` 等。原 `UserFiles\love.xml` 全程不修改。
+
 ## 本版本未包含
 
-- 单个效果内多颜色（颜色槽分离 / 彩虹环）——需要继续实验 wave 槽位。
+- 单个按键效果内多颜色（颜色槽分离 / 彩虹环）——需要继续实验 wave 槽位；工程预设已支持多图层分别改色，见上。
 - 行/列/对角扫描类变换。
 - 常驻氛围底座叠加按键效果。
 - 外部 JSON 预设包与社区效果分享。
