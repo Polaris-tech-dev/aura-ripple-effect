@@ -72,7 +72,7 @@ The preview is an approximation calibrated for G815LW; the keyboard is the final
 3. Rebuild: `powershell -ExecutionPolicy Bypass -File .\build.ps1`.
 4. Run `AuraRippleColor.exe`, select the new card and click **Apply**. Check `inject_log.json` for `"ok": true`.
 
-## Project presets (My presets)
+## Project presets (Theme Presets)
 
 `profiles/<id>/presets/<name>/` stores a ready Aura Creator script (`script.xml`) plus `preset.ini`. `src/Presets.cs` parses the queue layers, exposes independent recolorable targets (each target effect's `initColor` is patched separately), derives lighter follower layers from the first target (`lighter_effects` + `lighter_boost`, added to HSL lightness) and samples the layers for the preview.
 
@@ -81,7 +81,7 @@ Layer priority follows Aura Creator: earlier queue entries / lower `layer` index
 - top → `Comet3` (流星 / Comet, recolorable, default `#FFFFFF`);
 - `Strobing4` (爱心 / Heart, flashing, recolorable, default `#FF00CA`; owns the two bottom-row keys);
 - `Static3` (34-key steady white outer ring; the two bottom-row heart keys `RightMenu` / `Snapshot` are removed from its LED usage, so they stay black while the heart pulse is off instead of showing white beneath it);
-- `Static2` (top 5 auxiliary LEDs) and `Static0` (12 edge LEDs), both lighter followers of the heart color (`+0.235` lightness);
+- `Static2` (top 5 auxiliary LEDs) and `Static0` (13 LEDs: 12 edge LEDs + the rear ROG eye LED 570), both lighter followers of the heart color (`+0.235` lightness);
 - `Static1` (2-zone mouse layer, not shown on the keyboard preview).
 
 Color targets are configured per preset in `preset.ini` (`color_effect`, `default_color`, then optional `color2_effect`, `color2_default`, `color2_zh`, `color2_en`, ...). The original `UserFiles\love.xml` is never modified.
@@ -94,7 +94,7 @@ Color targets are configured per preset in `preset.ini` (`color_effect`, `defaul
 - `Breathing1`, `Breathing2`, `Breathing3` — 10 + 10 + 9 = 29 twinkling star keys, `SineWave` freqs 0.52 / 0.60 / 0.68;
 - `Breathing4` … `Breathing9` — six breathing row bands (`SineWave` 0.30–0.40) partitioning all 98 keys: F-row, number row, QWERTY, home row, lower letters, bottom row (base palette `#5B3CFF → #4B6BFF → #2EA8FF → #22E0D0 → #38F2A4 → #2AB7C9`, violet → blue → cyan → mint);
 - `Static10` — dark night-sky base over all 98 keys;
-- `Breathing11` — 12 bottom edge LEDs; `Breathing12` — top 5 auxiliary LEDs.
+- `Breathing11` — 13 bottom-edge LEDs (12 edge LEDs + the rear ROG eye LED 570); `Breathing12` — top 5 auxiliary LEDs.
 
 Slider metadata lives in `preset.ini`: `star_effects=Breathing1,Breathing2,Breathing3`, `comet_effects=Comet0`, `speed_min`/`speed_max` (0.4–1.8), `star_min`/`star_max` (0.0–1.2), `comet_min`/`comet_max` (0.0–1.0). Flow speed multiplies `<freq>` of every `SineWave`/breath layer. Star and comet brightness multiply HSL lightness of their `initColor`; at 0% those layers also get `<max>0</max><min>0</min>` so they become transparent instead of drawing dark bands. `Matches` normalizes those wave ranges/frequencies and reads all values back from the live script.
 

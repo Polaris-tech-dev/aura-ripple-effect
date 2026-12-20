@@ -33,7 +33,7 @@ try {
   }
 
   # Runtime files belong to the user's machine, never to the download package.
-  foreach ($runtime in @("ripple_effect.xml", "custom_colors.txt", "inject_log.json", "inject_log.json.tmp")) {
+  foreach ($runtime in @("ripple_effect.xml", "custom_colors.txt", "inject_log.json", "inject_log.json.tmp", "ui_lang.txt")) {
     $stale = Join-Path $stage $runtime
     if (Test-Path -LiteralPath $stale) { Remove-Item -LiteralPath $stale -Force }
   }

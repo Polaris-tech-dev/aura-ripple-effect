@@ -117,7 +117,7 @@ namespace AuraRippleColor
                     namesEn += ColorTargets[i].En;
                 }
                 if (LighterEffectKeys.Count > 0)
-                    s += zh ? (" · " + namesZh + "可改色，底部光环跟随爱心变浅") : (" · " + namesEn + " recolorable, edge ring follows heart lighter");
+                    s += zh ? (" · " + namesZh + "可改色，边缘 + 背面 ROG 眼 + 顶部 5 灯随爱心变浅") : (" · " + namesEn + " recolorable, edge + rear ROG eye + top 5 follow heart lighter");
                 else
                     s += zh ? (" · " + namesZh + "可改色") : (" · " + namesEn + " recolorable");
             }

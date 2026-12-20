@@ -14,14 +14,14 @@ Aura FX Lab is an independent, local **XML generation, editing and management to
 ## Trademarks
 
 - **Unofficial.** This project is not affiliated with, sponsored by, or endorsed by ASUSTeK Computer Inc. "ASUS", "ROG", "Republic of Gamers", "Aura", "Aura Creator", "Armoury Crate" and related names are trademarks of ASUSTeK Computer Inc. All trademarks are the property of their respective owners.
-- The application icon (`src/app.ico`) is original artwork. No ASUS logos, icons, fonts or screenshots of ASUS software are redistributed.
+- The application icon (`src/app.ico`) and the stylized rear-eye preview glyph in `src/Preview.cs` / the website are original artwork, not ASUS or ROG logo assets. No ASUS logos, icons, fonts or screenshots of ASUS software are redistributed.
 
 ## No ASUS software is redistributed
 
 This repository contains only original source code, documentation, screenshots and profile data under `profiles/G815LW/`:
 
 - `effect_base.xml` and `ripple_probe.project.xml` — two small XML configuration files in formats used by Aura Creator (a generated lighting script base and a user project layout);
-- `layout.csv` — a minimal `key,gx,gy,name` table derived from the local Aura Creator device definition `WDL_G815LW.csv` (LED index, grid position and key name only; no binary data, images or ASUS code).
+- `layout.csv` — a minimal `key,gx,gy,px,py,name[,role]` table derived from the local Aura Creator device definition `WDL_G815LW.csv` (LED index, grid position, physical preview position, key name and an optional `eye` role marker only; no binary data, images or ASUS code).
 
 No ASUS executables, DLLs, installers, images or decompiled code are included.
 

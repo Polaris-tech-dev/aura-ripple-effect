@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 namespace AuraRippleColor
 {
-    /// <summary>Gallery of the user's own project presets (one card per preset, stored under profiles\&lt;id&gt;\presets\).</summary>
+    /// <summary>Gallery of the project presets shown on the Theme presets tab (one card per preset, stored under profiles\&lt;id&gt;\presets\).</summary>
     internal sealed class ProjectGallery : Control
     {
         private const int Gap = 8;
@@ -44,7 +44,7 @@ namespace AuraRippleColor
         {
             if (presets.Count > 2)
             {
-                // 2-column grid when the My Presets tab holds several themes.
+                // 2-column grid when the Theme presets tab holds several themes.
                 int cols = 2;
                 int rows = Math.Max(1, (presets.Count + cols - 1) / cols);
                 int cw = (Width - (cols - 1) * Gap) / cols;

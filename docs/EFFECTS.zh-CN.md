@@ -72,7 +72,7 @@ EffectDef { Id, Zh, En, DescZh, DescEn, MetaZh, MetaEn, DefaultColorHex,
 3. 重新编译：`powershell -ExecutionPolicy Bypass -File .\build.ps1`。
 4. 运行 `AuraRippleColor.exe`，选中新卡片点“应用”；检查 `inject_log.json` 是否 `"ok": true`。
 
-## 工程预设（我的预设）
+## 工程预设（主题预设）
 
 `profiles/<id>/presets/<name>/` 保存一份现成的 Aura Creator 脚本（`script.xml`）与 `preset.ini`。`src/Presets.cs` 解析队列图层，提供相互独立的可改色目标（分别替换各目标效果的 `initColor`），按第一个目标派生浅色跟随图层（`lighter_effects` + `lighter_boost`，叠加到 HSL 亮度），并为预览采样各图层。
 
@@ -81,7 +81,7 @@ EffectDef { Id, Zh, En, DescZh, DescEn, MetaZh, MetaEn, DefaultColorHex,
 - 最上层 → `Comet3`（流星 / Comet，可改色，默认 `#FFFFFF`）；
 - `Strobing4`（爱心 / Heart，闪烁，可改色，默认 `#FF00CA`，独占最底下一排的两键）；
 - `Static3`（34 键常亮白色外圈；已从它的 LED usage 中移除最底下一排的 `RightMenu` / `Snapshot` 两键，爱心粉色不亮时这两键保持全黑，不会透出白光）；
-- `Static2`（顶部 5 个辅助灯）与 `Static0`（12 灯底部边缘光环）同步跟随爱心变浅（HSL 亮度 +0.235）；
+- `Static2`（顶部 5 个辅助灯）与 `Static0`（13 灯：12 灯底部边缘光环 + 背面 ROG 眼 LED 570）同步跟随爱心变浅（HSL 亮度 +0.235）；
 - `Static1`（鼠标 2 区，不在键盘预览里显示）。
 
 改色目标按预设写在 `preset.ini`：`color_effect`、`default_color`，以及可选的 `color2_effect`、`color2_default`、`color2_zh`、`color2_en` 等。原 `UserFiles\love.xml` 全程不修改。
@@ -94,7 +94,7 @@ EffectDef { Id, Zh, En, DescZh, DescEn, MetaZh, MetaEn, DefaultColorHex,
 - `Breathing1`、`Breathing2`、`Breathing3`：10 + 10 + 9 = 29 颗错相闪烁星点，`SineWave` 频率 0.52 / 0.60 / 0.68；
 - `Breathing4` … `Breathing9`：6 条呼吸渐变行光带（`SineWave` 0.30–0.40），把 98 键分为 F 区、数字行、QWERTY、主键区、下排字母、最底排（默认配色 `#5B3CFF → #4B6BFF → #2EA8FF → #22E0D0 → #38F2A4 → #2AB7C9`，紫 → 蓝 → 青 → 薄荷）；
 - `Static10`：全部 98 键的深色夜空底色；
-- `Breathing11`：底部边缘 12 灯；`Breathing12`：顶部 5 个辅助灯。
+- `Breathing11`：底部边缘 13 灯（12 个边缘灯 + 背面 ROG 眼 LED 570）；`Breathing12`：顶部 5 个辅助灯。
 
 滑块元数据写在 `preset.ini`：`star_effects=Breathing1,Breathing2,Breathing3`、`comet_effects=Comet0`、`speed_min`/`speed_max`（0.4–1.8）、`star_min`/`star_max`（0.0–1.2）、`comet_min`/`comet_max`（0.0–1.0）。流动速度按比例重写所有 `SineWave`/呼吸层的 `<freq>`；星光与流星亮度按比例缩放各自 `initColor` 的 HSL 亮度，0% 时同时写入 `<max>0</max><min>0</min>` 让该层透明关闭而不是压暗下层。`Matches` 会归一化这些频率/波形范围，并从 live 脚本回读全部数值。
 

@@ -225,7 +225,8 @@ namespace AuraRippleColor
         private readonly string scriptPath;
         private readonly string applyPath;
         private readonly string customPath;
-        private readonly bool zh;
+        private readonly string langSettingsPath;
+        private bool zh;
 
         private DeviceProfile profile;
         private DeviceLayout layout;
@@ -238,6 +239,7 @@ namespace AuraRippleColor
         private Label lblSpeed, lblSpeedVal, lblStars, lblStarVal, lblComet, lblCometVal;
         private TrackBar trkSpeed, trkStars, trkComet;
         private Button btnTabEffects, btnTabPresets;
+        private Button btnLangZh, btnLangEn;
         private readonly List<Button> targetButtons = new List<Button>();
         private List<ProjectPreset> projectPresets;
         private ProjectPreset currentPreset;
@@ -265,6 +267,7 @@ namespace AuraRippleColor
         private EffectDef currentEffect;
         private bool sync = false;
         private bool busy = false;
+        private float uiScale = 1f;
 
         public MainForm()
         {
@@ -272,10 +275,18 @@ namespace AuraRippleColor
             scriptPath = Path.Combine(appDir, "ripple_effect.xml");
             applyPath = Path.Combine(appDir, Path.Combine("scripts", "apply_ripple.ps1"));
             customPath = Path.Combine(appDir, "custom_colors.txt");
+            langSettingsPath = Path.Combine(appDir, "ui_lang.txt");
 
             string langEnv = Environment.GetEnvironmentVariable("AURARIPPLE_LANG");
             if (!string.IsNullOrEmpty(langEnv)) zh = langEnv.Trim().ToLowerInvariant().StartsWith("zh");
-            else zh = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.OrdinalIgnoreCase);
+            else
+            {
+                string savedLang = "";
+                try { if (File.Exists(langSettingsPath)) savedLang = File.ReadAllText(langSettingsPath).Trim().ToLowerInvariant(); }
+                catch { }
+                if (savedLang == "zh" || savedLang == "en") zh = savedLang == "zh";
+                else zh = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName.Equals("zh", StringComparison.OrdinalIgnoreCase);
+            }
 
             profile = DeviceProfile.LoadFirst(appDir);
             if (profile == null)
@@ -308,7 +319,7 @@ namespace AuraRippleColor
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.FromArgb(30, 30, 30);
             ForeColor = Color.White;
-            Text = T("Aura FX Lab · 色彩与波纹", "Aura FX Lab · Color & Ripple");
+            Text = "Aura FX Lab";
             Font = new Font("Microsoft YaHei UI", 10F, FontStyle.Regular, GraphicsUnit.Point);
             DoubleBuffered = true;
             KeyPreview = true;
@@ -393,6 +404,7 @@ namespace AuraRippleColor
             float dpi = 96f;
             try { using (Graphics g = CreateGraphics()) dpi = g.DpiX; }
             catch { }
+            uiScale = (float)(dpi / 96.0);
             if (dpi > 96.5f)
             {
                 AutoScaleDimensions = new SizeF(96F, 96F);
@@ -449,7 +461,7 @@ namespace AuraRippleColor
             btnTabEffects.Click += delegate { if (!busy) SwitchToEffects(); };
             Controls.Add(btnTabEffects);
 
-            btnTabPresets = MakeButton(T("我的预设 · " + projectPresets.Count, "My presets · " + projectPresets.Count), new Point(217, 198), new Size(191, 28), 9.5F);
+            btnTabPresets = MakeButton(T("主题预设 · " + projectPresets.Count, "Theme presets · " + projectPresets.Count), new Point(217, 198), new Size(191, 28), 9.5F);
             btnTabPresets.Click += delegate { if (!busy) SwitchToPresets(); };
             if (projectPresets.Count == 0) btnTabPresets.Enabled = false;
             Controls.Add(btnTabPresets);
@@ -774,6 +786,16 @@ namespace AuraRippleColor
             };
             Controls.Add(btnCancel);
 
+            btnLangZh = MakeButton("中文", new Point(24, 646), new Size(72, 34), 9.5F);
+            btnLangZh.Click += delegate { if (!busy) BeginInvoke((Action)delegate { SetLanguage(true); }); };
+            tips.SetToolTip(btnLangZh, T("切换到中文界面", "Switch to Chinese UI"));
+            Controls.Add(btnLangZh);
+
+            btnLangEn = MakeButton("ENG", new Point(102, 646), new Size(72, 34), 9.5F);
+            btnLangEn.Click += delegate { if (!busy) BeginInvoke((Action)delegate { SetLanguage(false); }); };
+            tips.SetToolTip(btnLangEn, T("切换到英文界面", "Switch to English UI"));
+            Controls.Add(btnLangEn);
+
             lblStatus = new Label();
             lblStatus.Location = new Point(24, 700);
             lblStatus.Size = new Size(1000, 30);
@@ -786,6 +808,84 @@ namespace AuraRippleColor
             AcceptButton = btnOk;
             CancelButton = btnCancel;
             StyleTabs();
+            StyleLanguageButtons();
+        }
+
+        private void StyleLanguageButtons()
+        {
+            StyleTab(btnLangZh, zh);
+            StyleTab(btnLangEn, !zh);
+        }
+
+        private void SetLanguage(bool useZh)
+        {
+            if (busy || zh == useZh) return;
+            zh = useZh;
+            try { File.WriteAllText(langSettingsPath, zh ? "zh" : "en", new UTF8Encoding(false)); }
+            catch { }
+            RebuildUiForLanguage();
+        }
+
+        private void RebuildUiForLanguage()
+        {
+            if (presetMenu != null)
+            {
+                foreach (ToolStripItem it in presetMenu.Items)
+                {
+                    if (it.Image != null)
+                    {
+                        Image img = it.Image;
+                        it.Image = null;
+                        img.Dispose();
+                    }
+                }
+                presetMenu.Dispose();
+                presetMenu = null;
+            }
+            if (customMenu != null)
+            {
+                customMenu.Dispose();
+                customMenu = null;
+            }
+            if (tips != null)
+            {
+                tips.Dispose();
+                tips = null;
+            }
+            List<Control> old = new List<Control>();
+            foreach (Control c in Controls) old.Add(c);
+            Controls.Clear();
+            targetButtons.Clear();
+            foreach (Control c in old)
+            {
+                try { c.Dispose(); } catch { }
+            }
+            BuildUi();
+            Size savedClient = ClientSize;
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            PerformAutoScale();
+            ClientSize = savedClient;
+            if (presetMode && currentPreset != null)
+            {
+                int idx = projectPresets.IndexOf(currentPreset);
+                if (idx >= 0) presetGallery.SelectIndex(idx, false);
+                if (presetColors == null) presetColors = currentPreset.DefaultColors();
+                if (selectedColorTarget < 0 || selectedColorTarget >= presetColors.Length) selectedColorTarget = 0;
+                ShowPresetMode(true);
+                if (presetColors.Length > 0) SetColor(presetColors[selectedColorTarget]);
+                else RefreshPresetPreview();
+            }
+            else
+            {
+                ShowPresetMode(false);
+                if (currentEffect != null)
+                {
+                    if (gallery.SelectedIndex != selectedEffectIndex) gallery.SelectedIndex = selectedEffectIndex;
+                    keyPreview.SetEffect(currentEffect, true);
+                    UpdateModeInfo();
+                    SetColor(effectColor);
+                }
+            }
         }
 
         private Label AddLabel(string text, float size, Point loc)
@@ -956,15 +1056,19 @@ namespace AuraRippleColor
             }
             EnsureTargetButtons();
             int n = currentPreset.ColorTargets.Count;
-            const int gap = 6;
-            int w = (384 - (n - 1) * gap) / n;
+            int fullW = (int)Math.Round(384 * uiScale);
+            int gap = (int)Math.Round(6 * uiScale);
+            int rowY = (int)Math.Round(528 * uiScale);
+            int rowH = (int)Math.Round(34 * uiScale);
+            int startX = (int)Math.Round(24 * uiScale);
+            int w = (fullW - (n - 1) * gap) / n;
             for (int i = 0; i < targetButtons.Count; i++)
             {
                 Button b = targetButtons[i];
                 b.Visible = i < n;
                 if (i >= n) continue;
-                b.Location = new Point(24 + i * (w + gap), 528);
-                b.Size = new Size(w, 34);
+                b.Location = new Point(startX + i * (w + gap), rowY);
+                b.Size = new Size(w, rowH);
                 Color c = i < presetColors.Length ? presetColors[i] : currentPreset.ColorTargets[i].DefaultColor;
                 b.Text = currentPreset.ColorTargets[i].Name(zh) + "  " + ColorMath.Hex(c);
                 StyleTab(b, i == selectedColorTarget);
@@ -1069,16 +1173,22 @@ namespace AuraRippleColor
             if (gallery != null) gallery.Visible = !presetMode;
             if (presetGallery != null) presetGallery.Visible = presetMode;
             if (keyPreview != null && presetMode) keyPreview.SetPreset(currentPreset, presetColors, true);
-            if (lblHint != null)
-            {
-                lblHint.Text = presetMode
-                    ? T("心跳节奏：选图层改色；边缘与顶部 5 灯随爱心变浅，外圈白光", "Heartbeat: pick a layer; edge + top 5 lights follow heart lighter")
-                    : T("点击虚拟键盘上的任意按键，可从该键触发预览", "Click any key on the preview to trigger the effect from it");
-            }
+            UpdateHint();
             UpdateModeInfo();
             UpdateTargetButtons();
             UpdatePresetSliders();
             StyleTabs();
+        }
+
+        private void UpdateHint()
+        {
+            if (lblHint == null) return;
+            if (!presetMode)
+                lblHint.Text = T("点击虚拟键盘上的任意按键，可从该键触发预览", "Click any key on the preview to trigger the effect from it");
+            else if (currentPreset != null && currentPreset.LighterEffectKeys.Count > 0)
+                lblHint.Text = T("心跳节奏：选图层改色；边缘、背面 ROG 眼与顶部 5 灯随爱心变浅", "Heartbeat: pick a layer; edge, rear ROG eye & top 5 follow heart");
+            else
+                lblHint.Text = T("拖动下方滑块调节流动速度、星光与流星亮度", "Drag the sliders below for flow speed, star glow and comet glow");
         }
 
         private void SwitchToEffects()
@@ -1115,6 +1225,7 @@ namespace AuraRippleColor
             if (!presetMode) ShowPresetMode(true);
             keyPreview.SetPreset(currentPreset, presetColors, true);
             keyPreview.SetPresetParams(presetSpeed, presetStars, presetComet);
+            UpdateHint();
             UpdateModeInfo();
             UpdateTargetButtons();
             UpdatePresetSliders();
@@ -1404,6 +1515,8 @@ namespace AuraRippleColor
             presetGallery.Enabled = false;
             btnTabEffects.Enabled = false;
             btnTabPresets.Enabled = false;
+            if (btnLangZh != null) btnLangZh.Enabled = false;
+            if (btnLangEn != null) btnLangEn.Enabled = false;
             for (int i = 0; i < targetButtons.Count; i++) targetButtons[i].Enabled = false;
             trkSpeed.Enabled = false;
             trkStars.Enabled = false;
@@ -1451,6 +1564,8 @@ namespace AuraRippleColor
             presetGallery.Enabled = true;
             btnTabEffects.Enabled = true;
             btnTabPresets.Enabled = projectPresets.Count > 0;
+            if (btnLangZh != null) btnLangZh.Enabled = true;
+            if (btnLangEn != null) btnLangEn.Enabled = true;
             keyPreview.Enabled = true;
             btnOk.Enabled = true;
             btnCancel.Enabled = true;
