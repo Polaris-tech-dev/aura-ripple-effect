@@ -144,7 +144,7 @@ This is timing-sensitive and specific to Aura Creator 4.7.4.0. If Aura Creator c
 ## 6. UI Automation and safety
 
 - The window is located by the title `Aura Creator` (with a fallback that looks for an `Aura*` top-level window containing `FileListComboBox`).
-- Minimized windows have no UI Automation descendants, so the script restores the window (`ShowWindow(SW_RESTORE)`), waits for the controls, performs the save, and minimizes it again afterwards if it was originally minimized.
+- Minimized windows have no UI Automation descendants, so the script restores the window (`ShowWindow(SW_RESTORE)`), waits for the controls, performs the save, and **always minimizes Aura Creator afterwards** (`ShowWindow(SW_MINIMIZE)`). Aura FX Lab itself no longer closes on success: it stays open, shows the green `Applied to keyboard ✓` status, re-enables all controls for further tweaks and brings itself back to the front.
 - When Aura Creator is not running, the script launches `shell:AppsFolder\<AuraCreator PFN>!App` (the package family name is resolved via `Get-AppxPackage`, normally `B9ECED6F.AURACreator_qmba6cd70vzyy`) and waits up to 60 seconds for the window and up to another 60 seconds for the UI to load.
 - Project selection is verified through `SelectionPattern` on `FileListComboBox`. If the selected project is not `ripple_probe` (for example `love`), the script selects `ripple_probe` in the dropdown and waits until it is selected **and** Save and Apply is enabled. It never clicks Save for another project.
 
@@ -153,4 +153,5 @@ This is timing-sensitive and specific to Aura Creator 4.7.4.0. If Aura Creator c
 - Only G815LW / 117-LED mapping is tested. See [PORTING.md](PORTING.md).
 - UI Automation depends on control automation IDs and the project/script format of Aura Creator 4.7.4.0.
 - The tool was not tested with other Windows display languages, other Aura Creator versions or other keyboards.
-- A minimized Aura Creator briefly appears on screen during automation.
+- A minimized Aura Creator briefly appears on screen during automation and is minimized again when the apply attempt finishes.
+- On the tested ROG Strix G18 G815LW, the rear ROG eye / AniMe matrix is not listed as an Aura Creator device (`SupportMatrixLED = 0`, `IsLEDMatrix = 0`, empty `LedMatrix_LastScript.xml`), so only the keyboard, mouse and wallpaper scripting surfaces are supported.

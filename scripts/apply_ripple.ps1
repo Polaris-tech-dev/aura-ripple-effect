@@ -310,10 +310,12 @@ if (Test-Path -LiteralPath $Log) {
   Write-Output "inject log not written: injection did not happen"
 }
 
-# If Aura Creator was minimized originally, minimize it again after applying.
-if ($wasMinimized) {
-  Start-Sleep -Milliseconds 400
-  ReMinimize-IfNeeded (Get-WinHwnd (Get-AuraWindow)) $true
+# Always minimize Aura Creator after applying (not Aura FX Lab, which stays open for further tweaks).
+Start-Sleep -Milliseconds 400
+$auraAfter = Get-WinHwnd (Get-AuraWindow)
+if ($auraAfter -ne [IntPtr]::Zero) {
+  [AuraWin]::Minimize($auraAfter)
+  Write-Output "Minimized Aura Creator."
 }
 if ($uiaExit -ne 0) { exit $uiaExit }
 if (-not $ok) { Write-Output "ERROR: script injection failed."; exit 6 }

@@ -2,9 +2,20 @@
 
 一个独立的本地 **Aura Creator 灯效脚本 XML 生成、编辑与管理工具**，内置多个可直接使用的按键灯效预设，并提供虚拟键盘实时预览与深色取色器。**非官方项目，与 ASUS 无关联、未获其认可。**
 
-[English README](README.md) · [效果参考](docs/EFFECTS.zh-CN.md) · [原理说明](docs/HOW_IT_WORKS.zh-CN.md) · [机型适配](docs/PORTING.zh-CN.md)
+[English README](README.md) · [在线预览站](https://polaris-tech-dev.github.io/aura-ripple-effect/) · [效果参考](docs/EFFECTS.zh-CN.md) · [原理说明](docs/HOW_IT_WORKS.zh-CN.md) · [机型适配](docs/PORTING.zh-CN.md)
 
 ![Aura FX Lab](docs/screenshots/color-picker.png)
+
+## 在线交互预览站
+
+仓库里的 `site/` 是一个纯静态网站，通过 GitHub Pages 发布：**https://polaris-tech-dev.github.io/aura-ripple-effect/**
+
+- `index.html`：预览站首页，入口导航 + 项目介绍。
+- `effects.html`：8 个按键特效交互预览；点击虚拟键盘任意键触发波纹，可切换默认色 / 统一自定义色，支持暂停动画。
+- `heartbeat.html`：心跳节奏 / Heartbeat；爱心与流星两层分别取色，底部光环 + 顶部 5 灯同步浅色，白色外圈不盖住爱心最底两键。
+- `aurora.html`：极光之息 / Aurora Veil；可切换 4 套主题（极光之息 / 樱花夜 / 深海微光 / 赛博霓虹），实时调节流动速度、星光亮度和流星亮度（0% 即关闭）。
+
+桌面软件内置同一套预览逻辑；网站用于无需安装即可在浏览器中试玩这些效果。
 
 ## 项目定位与合规说明
 
@@ -13,7 +24,7 @@ Aura FX Lab 用于**生成、编辑和管理你自己 Aura Creator 工程的 XML
 - **生成**：根据设备 profile 与效果预设，合成 Aura Creator 脚本 XML（duration、length、freq、波形节点、`initColor`）。
 - **编辑**：切换预设，用取色器或 `scripts/set_color.ps1` 改颜色，在 `src/Effects.cs` 中调参数，管理自定义色槽。
 - **管理**：从 live 的 `ripple_effect.xml` 自动识别上次应用的效果和颜色；应用前备份、失败回滚；记住自定义色槽；支持随时重新应用当前 XML。
-- **预设**：8 个按键触发灯效，外加 **我的预设** 页签里的 **心跳节奏 / Heartbeat**（由原 `love` 工程整合的多图层常亮/闪烁/流星脚本，支持按图层分别改色）。
+- **预设**：8 个按键触发灯效，外加 **我的预设** 页签里的 5 个多图层预设：由原 `love` 工程整合的 **心跳节奏 / Heartbeat**，以及四套极光主题 **极光之息 / Aurora Veil**、**樱花夜 / Sakura Night**、**深海微光 / Abyss Glow**、**赛博霓虹 / Neon Pulse**（带流动速度、星光亮度、流星亮度滑块）。
 
 本项目**不是**破解工具、DRM 绕过工具、刷机工具、Aura Creator 修改版或服务替代品：不修改 ASUS 的二进制文件或服务，不绕过授权或付费功能，不需要管理员权限，也不联网。它只配合你自己已安装的 Aura Creator，以及你自己创建/导入的 `ripple_probe`（Ripple 效果）工程使用。点击“应用”时，程序通过 Windows UI Automation 触发 Aura Creator 自身的**保存并应用**按钮，并把生成好的 XML 写入你当前用户目录下的脚本文件；完整说明和限制见 [DISCLAIMER.md](DISCLAIMER.md) 与 [docs/HOW_IT_WORKS.zh-CN.md](docs/HOW_IT_WORKS.zh-CN.md)。
 
@@ -29,7 +40,9 @@ Aura FX Lab 用于**生成、编辑和管理你自己 Aura Creator 工程的 XML
   - `Static2`（顶部 5 个辅助灯）和 `Static0`（底部边缘光环 12 灯）同步跟随爱心颜色，同色相/同饱和度、亮度 +0.235；
   - `Static1`（鼠标 2 区）保持原设计；原 `love.xml` 全程不修改、不保存。
 - **预设独立改色**：在“我的预设”页签，点预览下方的 **爱心 / Heart** 或 **流星 / Comet**，再用右侧取色器改色；两个图层颜色相互独立，底部光环与顶部 5 灯始终同步为爱心的浅色版本。再次打开窗口会从 `ripple_effect.xml` 自动识别两个图层的当前颜色。
-- **一键应用**：把“选中的效果/预设 + 当前颜色”合成为脚本，复用 Aura Creator 的“保存并应用”链路注入；自动启动/还原 Aura Creator，只保存 `ripple_probe` 工程。
+- **极光主题预设（4 套）**：`profiles/G815LW/presets/{aurora,sakura,abyss,neon}/` 各含一份 13 层脚本：最上层流星 `Comet0`、3 组星点呼吸层 `Breathing1`–`Breathing3`（共 29 键）、6 条渐变呼吸光带 `Breathing4`–`Breathing9`（覆盖全部 98 键）、深色夜空底色 `Static10`、底部边缘 12 灯 `Breathing11`、顶部 5 灯 `Breathing12`。四套主题结构相同，只替换配色与夜空底色。
+- **预设滑块**：四套极光主题在预设页显示 **流动速度**（0.40×–1.80×，按比例重写所有 `SineWave` 呼吸层的 `freq`）、**星光亮度**（0%–120%，按比例缩放星点 `initColor` 的 HSL 亮度）和 **流星亮度**（0%–100%，缩放流星层亮度）。0% 时星点/流星层会写成透明（`<max>0</max><min>0</min>` + 黑色），干净关闭且不会压暗下层。滑块实时更新预览，并在重新打开软件时从 live 脚本自动识别。
+- **一键应用**：把“选中的效果/预设 + 当前颜色/滑块”合成为脚本，复用 Aura Creator 的“保存并应用”链路注入；自动启动/还原 Aura Creator，只保存 `ripple_probe` 工程；**应用完成后自动最小化 Aura Creator，Aura FX Lab 保持打开**并显示绿色“已应用到键盘 ✓”，可以继续调整再点应用。
 
 | # | 效果 | 手感 | 默认色 |
 |---|---|---|---|
@@ -50,10 +63,15 @@ Aura FX Lab 用于**生成、编辑和管理你自己 Aura Creator 工程的 XML
 
 英文界面：[docs/screenshots/heartbeat-en.png](docs/screenshots/heartbeat-en.png)
 
+### 我的预设：极光之息 / Aurora Veil + 樱花夜 / Sakura Night + 深海微光 / Abyss Glow + 赛博霓虹 / Neon Pulse
+
+四个主题分别位于 `profiles/G815LW/presets/` 下的 `aurora`、`sakura`、`abyss`、`neon`，也可以在线试玩：[aurora.html](https://polaris-tech-dev.github.io/aura-ripple-effect/aurora.html)。每个主题各自包含 13 层脚本；心跳节奏保留自己的双图层改色，不显示极光的三条滑块。
+
 ## 状态与兼容性
 
 - 已验证：**Aura Creator 4.7.4.0**、Windows 11（150% 缩放）、**G815LW** 配置（117 个 LED：98 个按键 + 19 个边缘/辅助灯，`WDL_NB_KB_RGB_LIGHTING`）。
-- 单峰（18 节点）、双峰（35 节点）、三峰（52 节点）脚本均已实测注入并被 LightingService 接受（`Apply Success`）；**心跳节奏**预设（6 图层、2 个独立改色目标、流星在爱心之上、白色外圈不含爱心最底两键）也已通过 `ripple_probe` 应用并被接受。预览是校准过的近似模拟，最终观感以键盘为准。
+- 单峰（18 节点）、双峰（35 节点）、三峰（52 节点）脚本均已实测注入并被 LightingService 接受（`Apply Success`）；**心跳节奏**（6 图层、2 个独立改色目标、流星在爱心之上、白色外圈不含爱心最底两键）与**极光之息**（13 图层、11 个 `SineWave` 呼吸层、3 组星点、顶层流星）预设也已通过 `ripple_probe` 应用并被接受；三个滑块支持写入与回读，星光 0% 已在 live 脚本上验证。预览是校准过的近似模拟，最终观感以键盘为准。
+- **背面 ROG 大眼睛 / AniMe 说明**：在已验证的 ROG Strix G18 G815LW 上，Aura Creator 只暴露 G815LW 键盘（117 个 LED）、鼠标和 Wallpaper 三个设备；Armoury Crate 日志报 `SupportMatrixLED = 0`、`[NotebookMatrix] IsLEDMatrix = 0`，`LedMatrix_LastScript.xml` 为空队列。因此该机型的背面 ROG 眼睛目前无法通过 Aura Creator 脚本控制，本工具不会同步它。
 - **设备 Profile 抽象**：所有设备相关内容都放在 `profiles/<id>/` 下。目前只带并验证了 `profiles/G815LW/`；无小键盘或其他配列/型号可按 [docs/PORTING.zh-CN.md](docs/PORTING.zh-CN.md) 增加 profile，无需改代码。
 - Aura Creator 升级可能改变界面自动化控件或工程/脚本格式导致失效，请视为实验性工具。
 - 依赖：Windows 10/11、已安装 Aura Creator 4.7.x、Windows PowerShell 5.1、.NET Framework 4.x（`csc.exe`，Win10/11 自带，仅编译 exe 时需要）。
@@ -76,15 +94,15 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
    - 打开 Aura Creator，在右上角工程下拉框选中 `ripple_probe`。
    - 该工程文件来自一台同时有 G815LW 键盘、ROG GLADIUS II CORE 鼠标和 Wallpaper 的机器。如果你的系统加载不正常，请按 [docs/PORTING.zh-CN.md](docs/PORTING.zh-CN.md) 用自己的设备新建 Ripple 工程并存为 `ripple_probe`。
 
-3. **运行 `AuraRippleColor.exe`**，在 **按键特效** 里点选效果卡片，或切到 **我的预设** 选中 **心跳节奏**，按需调整颜色后点 **应用**。
+3. **运行 `AuraRippleColor.exe`**，在 **按键特效** 里点选效果卡片，或切到 **我的预设** 选中 **心跳节奏** 或四套极光主题之一，按需调整颜色 / 滑块后点 **应用**。
 
    后续流程：
-   - 窗口基于 profile 的基础脚本，合成“选中效果 + 当前颜色”的脚本（length、freq、duration、波形节点、initColor）；
+   - 窗口基于 profile 的基础脚本，合成按键特效脚本（length、freq、duration、波形节点、initColor），或按预设修改脚本（改色目标、浅色跟随图层、流动速度频率、星光/流星亮度）；
    - `scripts/apply_ripple.ps1`：Aura Creator 没打开会自动启动，最小化会自动还原并等界面加载完成，确认当前工程是 `ripple_probe`（若当前是 `love` 或其他工程会先切到 `ripple_probe`），然后点击“保存并应用”；
    - `inject_ripple.exe`：等 Aura Creator 重写完 `LocalState\UserScripts\ripple_probe.xml` 后，用生成的脚本覆盖并读回校验；
-   - 键盘切换到新效果。
+   - 键盘切换到新效果；**Aura Creator 自动最小化，Aura FX Lab 保持打开**并显示绿色“已应用到键盘 ✓”，可以立刻继续调整并再次应用。
 
-   如果 Aura Creator 原本最小化，会在应用期间短暂还原、完成后自动再最小化回去；如果原本没打开，会自动启动并保持打开。失败时窗口会弹提示并还原之前的 `ripple_effect.xml`，当前已生效的灯效不受影响。下次打开窗口会从 live 的 `ripple_effect.xml` 自动识别上次应用的效果和颜色。
+   如果 Aura Creator 原本没打开，会自动启动并在应用后最小化。失败时窗口保持打开、弹出提示并还原之前的 `ripple_effect.xml`，当前已生效的灯效不受影响。下次打开窗口会从 live 的 `ripple_effect.xml` 自动识别效果/预设、颜色与滑块数值。
 
 > 全新克隆后第一次运行可能会出现 `inject_ripple.exe not found, building it...`：apply 脚本会自动调用 `csc.exe` 从 `src/InjectRipple.cs` 编译注入器。
 
@@ -127,7 +145,7 @@ src/
   AuraRippleColor.cs        程序入口、颜色换算、色环控件
   MainForm.cs               Aura FX Lab 主窗口：预览、效果/预设卡片、改色图层按钮、取色器、应用流程
   Effects.cs                8 个效果目录、波形数学、节点生成、脚本合成、profile 加载
-  Presets.cs                工程预设（preset.ini + script.xml）：图层解析、改色目标、脚本替换、预览采样
+  Presets.cs                工程预设（preset.ini + script.xml）：图层、改色目标、速度/星光/流星滑块、预览采样
   ProjectGallery.cs         预设卡片画廊（图层颜色块、可改色标记）
   Preview.cs                设备布局加载 + 物理键帽动画预览控件（按键特效与预设）
   InjectRipple.cs           注入器源码（等写入 → 覆盖 → 校验）
@@ -144,6 +162,13 @@ profiles/G815LW/
   effect_base.xml           G815LW 的 CustomLinearWave 基础脚本（纯白涟漪、纯白）
   ripple_probe.project.xml  创建 ripple_probe 工程所用的 Aura Creator 工程文件
   presets/heartbeat/        心跳节奏预设：preset.ini（名称、改色目标、浅色跟随图层、亮度增量）+ script.xml（6 效果脚本）
+  presets/{aurora,sakura,abyss,neon}/  四套极光主题预设（各 13 层；配色与滑块元数据在 preset.ini）
+site/
+  index.html                预览站首页（GitHub Pages）
+  effects.html              8 个按键特效在线预览 + layout.json
+  heartbeat.html            心跳节奏在线预览（两层独立取色）
+  aurora.html               极光之息在线预览（4 主题 + 流动/星光/流星滑块）
+.github/workflows/pages.yml  自动部署 site/ 到 GitHub Pages
 docs/
   EFFECTS.zh-CN.md          效果模型、全部参数、如何新增/微调效果
   HOW_IT_WORKS.zh-CN.md     波形、颜色、注入时序与预览原理

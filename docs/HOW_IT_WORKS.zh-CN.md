@@ -144,7 +144,7 @@ Aura Creator 没有公开的插件接口来注册自定义效果脚本，所以�
 ## 6. UI Automation 与安全
 
 - 先按标题 `Aura Creator` 找窗口；找不到时回退为“标题含 Aura 且内部有 `FileListComboBox` 的顶层窗口”。
-- 最小化窗口的 UI Automation 子树为空，所以脚本会先 `ShowWindow(SW_RESTORE)` 还原、等控件加载、完成保存，若原本最小化再自动最小化回去。
+- 最小化窗口的 UI Automation 子树为空，所以脚本会先 `ShowWindow(SW_RESTORE)` 还原、等控件加载、完成保存，**完成后总是自动最小化 Aura Creator**（`ShowWindow(SW_MINIMIZE)`）。Aura FX Lab 自身成功后不再关闭：保持打开、显示绿色“已应用到键盘 ✓”提示、重新启用所有控件以便继续调整，并把自身带回前台。
 - Aura Creator 没运行时，脚本启动 `shell:AppsFolder\<AuraCreator PFN>!App`（包家族名通过 `Get-AppxPackage` 解析，通常是 `B9ECED6F.AURACreator_qmba6cd70vzyy`），最多等 60 秒窗口出现、再最多等 60 秒界面就绪。
 - 工程选择用 `FileListComboBox` 的 `SelectionPattern` 校验。如果当前不是 `ripple_probe`（例如 `love`），会在下拉框里选择 `ripple_probe`，并等到“已选中 `ripple_probe` 且保存按钮可用”才继续；绝不会对别的工程点保存。
 
@@ -153,4 +153,5 @@ Aura Creator 没有公开的插件接口来注册自定义效果脚本，所以�
 - 只验证了 G815LW / 117 LED 映射，其他键盘见 [PORTING.zh-CN.md](PORTING.zh-CN.md)。
 - UI Automation 依赖 Aura Creator 4.7.4.0 的控件 AutomationId 与工程/脚本格式。
 - 未测试其他 Windows 显示语言、其他 Aura Creator 版本或其他键盘。
-- Aura Creator 最小化时，自动化期间会短暂出现在屏幕上，完成后再缩回任务栏。
+- Aura Creator 最小化时，自动化期间会短暂出现在屏幕上，应用尝试结束后仍会自动缩回任务栏。
+- 已验证的 ROG Strix G18 G815LW 上，背面 ROG 大眼睛 / AniMe 矩阵没有出现在 Aura Creator 设备列表中（`SupportMatrixLED = 0`、`IsLEDMatrix = 0`、`LedMatrix_LastScript.xml` 为空），因此目前只支持键盘、鼠标和 Wallpaper 的脚本控制。

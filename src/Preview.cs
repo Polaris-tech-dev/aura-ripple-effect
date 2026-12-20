@@ -126,6 +126,9 @@ namespace AuraRippleColor
         private bool presetMode = false;
         private ProjectPreset preset;
         private Color[] presetColors = new Color[0];
+        private double presetSpeed = 1.0;
+        private double presetStars = 1.0;
+        private double presetComet = 1.0;
         private EffectDef effect;
         private Color color = Color.White;
         private int pressedIndex = 0;
@@ -218,6 +221,14 @@ namespace AuraRippleColor
                 presetColors = new Color[colors.Count];
                 for (int i = 0; i < colors.Count; i++) presetColors[i] = colors[i];
             }
+            Invalidate();
+        }
+
+        public void SetPresetParams(double speedScale, double starBrightness, double cometBrightness)
+        {
+            presetSpeed = speedScale;
+            presetStars = starBrightness;
+            presetComet = cometBrightness;
             Invalidate();
         }
 
@@ -381,7 +392,7 @@ namespace AuraRippleColor
             if (presetMode)
             {
                 alphaTime = sw.Elapsed.TotalSeconds;
-                preset.Sample(alphaTime, presetColors, layout, presetLit);
+                preset.Sample(alphaTime, presetColors, presetSpeed, presetStars, presetComet, layout, presetLit);
             }
             else
             {

@@ -86,6 +86,18 @@ Layer priority follows Aura Creator: earlier queue entries / lower `layer` index
 
 Color targets are configured per preset in `preset.ini` (`color_effect`, `default_color`, then optional `color2_effect`, `color2_default`, `color2_zh`, `color2_en`, ...). The original `UserFiles\love.xml` is never modified.
 
+### Aurora Veil theme presets
+
+`profiles/G815LW/presets/{aurora,sakura,abyss,neon}/` hold four palette variants (**极光之息 / Aurora Veil**, **樱花夜 / Sakura Night**, **深海微光 / Abyss Glow**, **赛博霓虹 / Neon Pulse**). Each script has 13 layers applied top-to-bottom in this priority order:
+
+- `Comet0` — warm/white comet sweep over all 98 keys;
+- `Breathing1`, `Breathing2`, `Breathing3` — 10 + 10 + 9 = 29 twinkling star keys, `SineWave` freqs 0.52 / 0.60 / 0.68;
+- `Breathing4` … `Breathing9` — six breathing row bands (`SineWave` 0.30–0.40) partitioning all 98 keys: F-row, number row, QWERTY, home row, lower letters, bottom row (base palette `#5B3CFF → #4B6BFF → #2EA8FF → #22E0D0 → #38F2A4 → #2AB7C9`, violet → blue → cyan → mint);
+- `Static10` — dark night-sky base over all 98 keys;
+- `Breathing11` — 12 bottom edge LEDs; `Breathing12` — top 5 auxiliary LEDs.
+
+Slider metadata lives in `preset.ini`: `star_effects=Breathing1,Breathing2,Breathing3`, `comet_effects=Comet0`, `speed_min`/`speed_max` (0.4–1.8), `star_min`/`star_max` (0.0–1.2), `comet_min`/`comet_max` (0.0–1.0). Flow speed multiplies `<freq>` of every `SineWave`/breath layer. Star and comet brightness multiply HSL lightness of their `initColor`; at 0% those layers also get `<max>0</max><min>0</min>` so they become transparent instead of drawing dark bands. `Matches` normalizes those wave ranges/frequencies and reads all values back from the live script.
+
 ## Not in this version
 
 - More than one color per key-press effect (separate color slots / rainbow rings) — needs more experiments with wave slots. (Project presets can already patch multiple layers; see above.)

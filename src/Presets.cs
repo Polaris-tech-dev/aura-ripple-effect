@@ -25,12 +25,14 @@ namespace AuraRippleColor
         public int ColorTargetIndex = -1;
         public bool IsEditable = false;
         public bool IsLighter = false;
+        public bool IsStar = false;
 
         public string KindLabel(bool zh)
         {
             switch (Kind)
             {
                 case "static": return zh ? "恒亮" : "Steady";
+                case "breath": return zh ? "呼吸" : "Breath";
                 case "comet": return zh ? "流星" : "Comet";
                 case "strobe": return zh ? "闪烁" : "Flash";
                 default: return zh ? "效果" : "Effect";
@@ -64,10 +66,28 @@ namespace AuraRippleColor
         public string OriginalScript = "";
         public readonly List<PresetColorTarget> ColorTargets = new List<PresetColorTarget>();
         public readonly List<string> LighterEffectKeys = new List<string>();
+        public readonly List<string> StarEffects = new List<string>();
+        public readonly List<string> CometEffects = new List<string>();
         public double LighterBoost = 0.235;
         public int PeriodMs = 3000;
+        public double SpeedMin = 0.4, SpeedMax = 1.8;
+        public double StarBrightnessMin = 0.2, StarBrightnessMax = 1.2;
+        public double CometBrightnessMin = 0.0, CometBrightnessMax = 1.0;
         public readonly List<PresetLayer> Layers = new List<PresetLayer>();
         private string skeleton = "";
+
+        public bool HasBreathLayers
+        {
+            get
+            {
+                for (int i = 0; i < Layers.Count; i++) if (Layers[i].Kind == "breath") return true;
+                return false;
+            }
+        }
+
+        public bool HasStarLayers { get { return StarEffects.Count > 0; } }
+
+        public bool HasCometLayers { get { return CometEffects.Count > 0; } }
 
         public string Name(bool zh) { return zh ? Zh : En; }
         public string Desc(bool zh) { return zh ? DescZh : DescEn; }
@@ -101,6 +121,9 @@ namespace AuraRippleColor
                 else
                     s += zh ? (" · " + namesZh + "可改色") : (" · " + namesEn + " recolorable");
             }
+            if (HasBreathLayers) s += zh ? " · 可调流动速度" : " · adjustable flow speed";
+            if (HasStarLayers) s += zh ? " · 可调星光亮度" : " · adjustable star glow";
+            if (HasCometLayers) s += zh ? " · 可调流星亮度" : " · adjustable comet glow";
             return s;
         }
 
@@ -119,6 +142,45 @@ namespace AuraRippleColor
             Match m = ms[0];
             string newList = list.Value.Substring(0, m.Index) + m.Groups[1].Value + replacement + list.Value.Substring(m.Index + m.Length);
             return xml.Substring(0, list.Index) + newList + xml.Substring(list.Index + list.Length);
+        }
+
+        private static string ReplaceEffectFreqRaw(string xml, string effectKey, string replacement)
+        {
+            Match list = Regex.Match(xml, "<effectList>.*?</effectList>", RegexOptions.Singleline);
+            if (!list.Success) throw new Exception("Preset script has no effectList.");
+            Regex rx = new Regex("(<effect key=\"" + Regex.Escape(effectKey) + "\"><viewportTransform>.*?<freq>)([^<]+)(</freq>)", RegexOptions.Singleline);
+            MatchCollection ms = rx.Matches(list.Value);
+            if (ms.Count != 1) throw new Exception("Preset script does not contain exactly one effect (" + effectKey + ") with freq.");
+            Match m = ms[0];
+            string newList = list.Value.Substring(0, m.Index) + m.Groups[1].Value + replacement + m.Groups[3].Value + list.Value.Substring(m.Index + m.Length);
+            return xml.Substring(0, list.Index) + newList + xml.Substring(list.Index + list.Length);
+        }
+
+        private static string ReplaceEffectWaveRangeRaw(string xml, string effectKey, string maxValue, string minValue)
+        {
+            Match list = Regex.Match(xml, "<effectList>.*?</effectList>", RegexOptions.Singleline);
+            if (!list.Success) throw new Exception("Preset script has no effectList.");
+            Regex rx = new Regex("(<effect key=\"" + Regex.Escape(effectKey) + "\"><viewportTransform>.*?<wave>.*?<max>)([^<]+)(</max><min>)([^<]+)(</min>)", RegexOptions.Singleline);
+            MatchCollection ms = rx.Matches(list.Value);
+            if (ms.Count != 1) throw new Exception("Preset script does not contain exactly one effect (" + effectKey + ") with wave range.");
+            Match m = ms[0];
+            string newList = list.Value.Substring(0, m.Index) + m.Groups[1].Value + maxValue + m.Groups[3].Value + minValue + m.Groups[5].Value + list.Value.Substring(m.Index + m.Length);
+            return xml.Substring(0, list.Index) + newList + xml.Substring(list.Index + list.Length);
+        }
+
+        private static bool TryReadEffectFreq(string xml, string effectKey, out double freq)
+        {
+            freq = 0.0;
+            try
+            {
+                Match list = Regex.Match(Normalize(xml), "<effectList>.*?</effectList>", RegexOptions.Singleline);
+                if (!list.Success) return false;
+                Regex rx = new Regex("<effect key=\"" + Regex.Escape(effectKey) + "\"><viewportTransform>.*?<freq>([^<]+)</freq>", RegexOptions.Singleline);
+                Match m = rx.Match(list.Value);
+                if (!m.Success) return false;
+                return double.TryParse(m.Groups[1].Value.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out freq);
+            }
+            catch { return false; }
         }
 
         private static bool TryReadEffectInitColor(string xml, string effectKey, out Color color)
@@ -148,10 +210,35 @@ namespace AuraRippleColor
                     if (!keys.Exists(delegate(string k) { return k.Equals(LighterEffectKeys[i], StringComparison.OrdinalIgnoreCase); }))
                         keys.Add(LighterEffectKeys[i]);
                 }
+                for (int i = 0; i < StarEffects.Count; i++)
+                {
+                    if (!keys.Exists(delegate(string k) { return k.Equals(StarEffects[i], StringComparison.OrdinalIgnoreCase); }))
+                        keys.Add(StarEffects[i]);
+                }
+                for (int i = 0; i < CometEffects.Count; i++)
+                {
+                    if (!keys.Exists(delegate(string k) { return k.Equals(CometEffects[i], StringComparison.OrdinalIgnoreCase); }))
+                        keys.Add(CometEffects[i]);
+                }
                 for (int i = 0; i < keys.Count; i++) x = ReplaceEffectInitColorRaw(x, keys[i], "<initColor>#</initColor>");
+                for (int i = 0; i < Layers.Count; i++)
+                {
+                    if (Layers[i].Kind == "breath") x = ReplaceEffectFreqRaw(x, Layers[i].EffectKey, "#");
+                }
+                for (int i = 0; i < StarEffects.Count; i++) x = ReplaceEffectWaveRangeRaw(x, StarEffects[i], "#", "#");
+                for (int i = 0; i < CometEffects.Count; i++) x = ReplaceEffectWaveRangeRaw(x, CometEffects[i], "#", "#");
             }
             catch { return ""; }
             return x;
+        }
+
+        /// <summary>Same hue/saturation, with HSL lightness multiplied by factor (used for star brightness).</summary>
+        public static Color ScaleLightness(Color c, double factor)
+        {
+            double h, s, l;
+            ColorMath.RgbToHsl(c, out h, out s, out l);
+            double nl = Math.Max(0.0, Math.Min(1.0, l * factor));
+            return ColorMath.HslToRgb(h, s, nl);
         }
 
         /// <summary>Same hue/saturation as the given color, with lightness raised by delta.</summary>
@@ -260,6 +347,7 @@ namespace AuraRippleColor
                 if (layer.MethodKey.StartsWith("Orthogona", StringComparison.OrdinalIgnoreCase) ||
                     layer.EffectKey.StartsWith("Comet", StringComparison.OrdinalIgnoreCase)) layer.Kind = "comet";
                 else if (layer.WaveType == "SawToothWave") layer.Kind = "strobe";
+                else if (layer.WaveType == "SineWave") layer.Kind = "breath";
                 else if (layer.WaveType == "ConstantWave") layer.Kind = "static";
 
                 for (int i = 0; i < ColorTargets.Count; i++)
@@ -272,6 +360,7 @@ namespace AuraRippleColor
                 }
                 layer.IsEditable = layer.ColorTargetIndex >= 0;
                 layer.IsLighter = !layer.IsEditable && LighterEffectKeys.Exists(delegate(string key) { return key.Equals(layer.EffectKey, StringComparison.OrdinalIgnoreCase); });
+                layer.IsStar = StarEffects.Exists(delegate(string key) { return key.Equals(layer.EffectKey, StringComparison.OrdinalIgnoreCase); });
                 Layers.Add(layer);
             }
             skeleton = MakeSkeleton(OriginalScript);
@@ -298,6 +387,16 @@ namespace AuraRippleColor
         /// </summary>
         public string BuildScript(IList<Color> targetColors)
         {
+            return BuildScript(targetColors, 1.0, 1.0, 1.0);
+        }
+
+        public string BuildScript(IList<Color> targetColors, double speedScale, double starBrightness)
+        {
+            return BuildScript(targetColors, speedScale, starBrightness, 1.0);
+        }
+
+        public string BuildScript(IList<Color> targetColors, double speedScale, double starBrightness, double cometBrightness)
+        {
             string txt = OriginalScript;
             if (ColorTargets.Count > 0 && targetColors != null)
             {
@@ -311,13 +410,60 @@ namespace AuraRippleColor
                     txt = ReplaceEffectInitColorRaw(txt, LighterEffectKeys[i], ScriptBuilder.BuildInitColor(LightenColor(baseColor, LighterBoost)));
                 }
             }
+            double sp = Math.Max(SpeedMin, Math.Min(SpeedMax, speedScale));
+            double sb = Math.Max(StarBrightnessMin, Math.Min(StarBrightnessMax, starBrightness));
+            for (int i = 0; i < Layers.Count; i++)
+            {
+                PresetLayer layer = Layers[i];
+                if (layer.Kind == "breath") txt = ReplaceEffectFreqRaw(txt, layer.EffectKey, WaveNodes.FmtNumber(layer.Freq * sp));
+            }
+            if (StarEffects.Count > 0)
+            {
+                for (int i = 0; i < StarEffects.Count; i++)
+                {
+                    string key = StarEffects[i];
+                    PresetLayer star = Layers.Find(delegate(PresetLayer l) { return l.EffectKey.Equals(key, StringComparison.OrdinalIgnoreCase); });
+                    if (star == null) continue;
+                    txt = ReplaceEffectInitColorRaw(txt, star.EffectKey, ScriptBuilder.BuildInitColor(ScaleLightness(star.BaseColor, sb)));
+                    // At 0% the star layer becomes fully transparent (max=min=0) so the aurora bands show through unchanged.
+                    if (sb <= 1e-6) txt = ReplaceEffectWaveRangeRaw(txt, star.EffectKey, "0", "0");
+                    else txt = ReplaceEffectWaveRangeRaw(txt, star.EffectKey, "1", "0");
+                }
+            }
+            double cb = Math.Max(CometBrightnessMin, Math.Min(CometBrightnessMax, cometBrightness));
+            for (int i = 0; i < CometEffects.Count; i++)
+            {
+                string key = CometEffects[i];
+                PresetLayer comet = Layers.Find(delegate(PresetLayer l) { return l.EffectKey.Equals(key, StringComparison.OrdinalIgnoreCase); });
+                if (comet == null) continue;
+                txt = ReplaceEffectInitColorRaw(txt, comet.EffectKey, ScriptBuilder.BuildInitColor(ScaleLightness(comet.BaseColor, cb)));
+                if (cb <= 1e-6) txt = ReplaceEffectWaveRangeRaw(txt, comet.EffectKey, "0", "0");
+                else txt = ReplaceEffectWaveRangeRaw(txt, comet.EffectKey, "1", "0");
+            }
             return txt;
         }
 
         /// <summary>True when liveXml is this preset (with any target colors); returns the colors in target order.</summary>
         public bool Matches(string liveXml, out Color[] targetColors)
         {
+            double sp, sb, cb;
+            return Matches(liveXml, out targetColors, out sp, out sb, out cb);
+        }
+
+        /// <summary>Also returns the detected flow-speed scale and star-brightness factor from a live script.</summary>
+        public bool Matches(string liveXml, out Color[] targetColors, out double speedScale, out double starBrightness)
+        {
+            double cb;
+            return Matches(liveXml, out targetColors, out speedScale, out starBrightness, out cb);
+        }
+
+        /// <summary>Also returns the detected comet-brightness factor from a live script.</summary>
+        public bool Matches(string liveXml, out Color[] targetColors, out double speedScale, out double starBrightness, out double cometBrightness)
+        {
             targetColors = DefaultColors();
+            speedScale = 1.0;
+            starBrightness = 1.0;
+            cometBrightness = 1.0;
             try
             {
                 string live = Normalize(liveXml);
@@ -327,6 +473,45 @@ namespace AuraRippleColor
                 {
                     Color c;
                     if (TryReadEffectInitColor(live, ColorTargets[i].EffectKey, out c)) targetColors[i] = c;
+                }
+                for (int i = 0; i < Layers.Count; i++)
+                {
+                    PresetLayer l = Layers[i];
+                    if (l.Kind != "breath" || l.Freq <= 1e-6) continue;
+                    double f;
+                    if (TryReadEffectFreq(live, l.EffectKey, out f))
+                    {
+                        speedScale = Math.Max(SpeedMin, Math.Min(SpeedMax, f / l.Freq));
+                        break;
+                    }
+                }
+                for (int i = 0; i < StarEffects.Count; i++)
+                {
+                    PresetLayer star = Layers.Find(delegate(PresetLayer l) { return l.EffectKey.Equals(StarEffects[i], StringComparison.OrdinalIgnoreCase); });
+                    if (star == null) continue;
+                    Color c;
+                    if (TryReadEffectInitColor(live, star.EffectKey, out c))
+                    {
+                        double baseL, liveL, h, s;
+                        ColorMath.RgbToHsl(star.BaseColor, out h, out s, out baseL);
+                        ColorMath.RgbToHsl(c, out h, out s, out liveL);
+                        if (baseL > 1e-6) starBrightness = Math.Max(StarBrightnessMin, Math.Min(StarBrightnessMax, liveL / baseL));
+                        break;
+                    }
+                }
+                for (int i = 0; i < CometEffects.Count; i++)
+                {
+                    PresetLayer comet = Layers.Find(delegate(PresetLayer l) { return l.EffectKey.Equals(CometEffects[i], StringComparison.OrdinalIgnoreCase); });
+                    if (comet == null) continue;
+                    Color c;
+                    if (TryReadEffectInitColor(live, comet.EffectKey, out c))
+                    {
+                        double baseL, liveL, h, s;
+                        ColorMath.RgbToHsl(comet.BaseColor, out h, out s, out baseL);
+                        ColorMath.RgbToHsl(c, out h, out s, out liveL);
+                        if (baseL > 1e-6) cometBrightness = Math.Max(CometBrightnessMin, Math.Min(CometBrightnessMax, liveL / baseL));
+                        break;
+                    }
                 }
                 return true;
             }
@@ -342,40 +527,76 @@ namespace AuraRippleColor
                 (int)Math.Round(c.B * a));
         }
 
+        /// <summary>Alpha-over composite of src over dst; transparent layers reveal lower layers, as Aura Creator does.</summary>
+        private static Color Composite(Color dst, Color src, double a)
+        {
+            a = Math.Max(0.0, Math.Min(1.0, a));
+            return Color.FromArgb(255,
+                (int)Math.Round(src.R * a + dst.R * (1.0 - a)),
+                (int)Math.Round(src.G * a + dst.G * (1.0 - a)),
+                (int)Math.Round(src.B * a + dst.B * (1.0 - a)));
+        }
+
+        private static void BlendKey(Dictionary<int, Color> lit, int key, Color src, double a)
+        {
+            Color under;
+            if (!lit.TryGetValue(key, out under)) under = Color.Black;
+            lit[key] = Composite(under, src, a);
+        }
+
         /// <summary>
-        /// Approximate animation state for the preview: LED key -> color. Layers are applied in queue order,
-        /// so later layers overwrite earlier layers on shared keys. Mouse-only layers are skipped.
+        /// Approximate animation state for the preview: LED key -> color. Aura Creator treats earlier queue
+        /// entries (lower layer index) as upper layers, so we walk bottom to top and alpha-composite each
+        /// layer over the layers below it. Mouse-only layers are skipped.
         /// </summary>
         public void Sample(double t, IList<Color> targetColors, DeviceLayout layout, Dictionary<int, Color> lit)
+        {
+            Sample(t, targetColors, 1.0, 1.0, 1.0, layout, lit);
+        }
+
+        public void Sample(double t, IList<Color> targetColors, double speedScale, double starBrightness, DeviceLayout layout, Dictionary<int, Color> lit)
+        {
+            Sample(t, targetColors, speedScale, starBrightness, 1.0, layout, lit);
+        }
+
+        public void Sample(double t, IList<Color> targetColors, double speedScale, double starBrightness, double cometBrightness, DeviceLayout layout, Dictionary<int, Color> lit)
         {
             lit.Clear();
             Dictionary<int, LayoutLed> byKey = new Dictionary<int, LayoutLed>();
             for (int i = 0; i < layout.Leds.Count; i++) byKey[layout.Leds[i].Key] = layout.Leds[i];
             Color firstTarget = (targetColors != null && targetColors.Count > 0) ? targetColors[0] : Color.White;
 
-            // Aura Creator treats earlier queue entries (lower layer index) as upper layers.
-            // Walk from bottom to top so upper layers paint last and win on shared keys.
             for (int li = Layers.Count - 1; li >= 0; li--)
             {
                 PresetLayer layer = Layers[li];
                 if (layer.KeyboardLedKeys.Count == 0) continue;
+                if (layer.IsStar && starBrightness <= 1e-6) continue;
+                if (layer.Kind == "comet" && cometBrightness <= 1e-6) continue;
                 Color baseCol = layer.BaseColor;
                 if (layer.ColorTargetIndex >= 0 && targetColors != null && layer.ColorTargetIndex < targetColors.Count)
                     baseCol = targetColors[layer.ColorTargetIndex];
                 else if (layer.IsLighter)
                     baseCol = LightenColor(firstTarget, LighterBoost);
+                if (layer.IsStar) baseCol = ScaleLightness(baseCol, starBrightness);
+                else if (layer.Kind == "comet") baseCol = ScaleLightness(baseCol, cometBrightness);
 
                 if (layer.Kind == "static")
                 {
-                    for (int i = 0; i < layer.KeyboardLedKeys.Count; i++) lit[layer.KeyboardLedKeys[i]] = baseCol;
+                    for (int i = 0; i < layer.KeyboardLedKeys.Count; i++) BlendKey(lit, layer.KeyboardLedKeys[i], baseCol, 1.0);
                 }
                 else if (layer.Kind == "strobe")
                 {
                     double freq = layer.Freq > 0.01 ? layer.Freq : 1.0;
                     double p = t * freq;
                     double a = p - Math.Floor(p);
-                    Color c = Scale(baseCol, a);
-                    for (int i = 0; i < layer.KeyboardLedKeys.Count; i++) lit[layer.KeyboardLedKeys[i]] = c;
+                    for (int i = 0; i < layer.KeyboardLedKeys.Count; i++) BlendKey(lit, layer.KeyboardLedKeys[i], baseCol, a);
+                }
+                else if (layer.Kind == "breath")
+                {
+                    // Aura SineWave breathing: alpha = 0.5 - 0.5 * cos(2*pi*freq*t), scaled by flow speed.
+                    double freq = (layer.Freq > 0.01 ? layer.Freq : 0.4) * speedScale;
+                    double a = 0.5 - 0.5 * Math.Cos(2.0 * Math.PI * t * freq);
+                    for (int i = 0; i < layer.KeyboardLedKeys.Count; i++) BlendKey(lit, layer.KeyboardLedKeys[i], baseCol, a);
                 }
                 else if (layer.Kind == "comet")
                 {
@@ -408,14 +629,13 @@ namespace AuraRippleColor
                         double d = head - u;
                         double a = 0.07;
                         if (d >= 0 && d <= tail) a = Math.Max(a, Math.Pow(1.0 - d / tail, 1.5));
-                        lit[keys[i]] = Scale(baseCol, a);
+                        BlendKey(lit, keys[i], baseCol, a);
                     }
                 }
                 else
                 {
-                    double a = 0.5 + 0.5 * Math.Sin(2.0 * Math.PI * t * 0.5);
-                    Color c = Scale(baseCol, a);
-                    for (int i = 0; i < layer.KeyboardLedKeys.Count; i++) lit[layer.KeyboardLedKeys[i]] = c;
+                    double a = 0.5 - 0.5 * Math.Cos(2.0 * Math.PI * t * 0.5);
+                    for (int i = 0; i < layer.KeyboardLedKeys.Count; i++) BlendKey(lit, layer.KeyboardLedKeys[i], baseCol, a);
                 }
             }
         }
@@ -501,6 +721,31 @@ namespace AuraRippleColor
                             if (k2.Length > 0) p.LighterEffectKeys.Add(k2);
                         }
                     }
+                    string starRaw;
+                    if (kv.TryGetValue("star_effects", out starRaw))
+                    {
+                        foreach (string key in starRaw.Split(','))
+                        {
+                            string k2 = key.Trim();
+                            if (k2.Length > 0) p.StarEffects.Add(k2);
+                        }
+                    }
+                    string cometRaw;
+                    if (kv.TryGetValue("comet_effects", out cometRaw))
+                    {
+                        foreach (string key in cometRaw.Split(','))
+                        {
+                            string k2 = key.Trim();
+                            if (k2.Length > 0) p.CometEffects.Add(k2);
+                        }
+                    }
+                    double dv;
+                    if (kv.TryGetValue("speed_min", out v2) && double.TryParse(v2, NumberStyles.Float, CultureInfo.InvariantCulture, out dv)) p.SpeedMin = Math.Max(0.05, dv);
+                    if (kv.TryGetValue("speed_max", out v2) && double.TryParse(v2, NumberStyles.Float, CultureInfo.InvariantCulture, out dv)) p.SpeedMax = Math.Max(p.SpeedMin + 0.05, dv);
+                    if (kv.TryGetValue("star_min", out v2) && double.TryParse(v2, NumberStyles.Float, CultureInfo.InvariantCulture, out dv)) p.StarBrightnessMin = Math.Max(0.0, dv);
+                    if (kv.TryGetValue("star_max", out v2) && double.TryParse(v2, NumberStyles.Float, CultureInfo.InvariantCulture, out dv)) p.StarBrightnessMax = Math.Max(p.StarBrightnessMin + 0.02, dv);
+                    if (kv.TryGetValue("comet_min", out v2) && double.TryParse(v2, NumberStyles.Float, CultureInfo.InvariantCulture, out dv)) p.CometBrightnessMin = Math.Max(0.0, dv);
+                    if (kv.TryGetValue("comet_max", out v2) && double.TryParse(v2, NumberStyles.Float, CultureInfo.InvariantCulture, out dv)) p.CometBrightnessMax = Math.Max(p.CometBrightnessMin + 0.02, dv);
                     string boostRaw;
                     double boost;
                     if (kv.TryGetValue("lighter_boost", out boostRaw) &&

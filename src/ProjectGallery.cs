@@ -42,9 +42,20 @@ namespace AuraRippleColor
 
         private Rectangle CardRect(int i)
         {
+            if (presets.Count > 2)
+            {
+                // 2-column grid when the My Presets tab holds several themes.
+                int cols = 2;
+                int rows = Math.Max(1, (presets.Count + cols - 1) / cols);
+                int cw = (Width - (cols - 1) * Gap) / cols;
+                int ch = Math.Max(28, (Height - (rows - 1) * Gap) / rows);
+                int col = i % cols;
+                int row = i / cols;
+                return new Rectangle(col * (cw + Gap), row * (ch + Gap), cw, ch);
+            }
             int n = Math.Max(1, presets.Count);
-            int ch = Math.Min(112, (Height - (n - 1) * Gap) / n);
-            return new Rectangle(0, i * (ch + Gap), Width, ch);
+            int ch2 = Math.Min(112, (Height - (n - 1) * Gap) / n);
+            return new Rectangle(0, i * (ch2 + Gap), Width, ch2);
         }
 
         private int HitTest(Point p)
@@ -99,6 +110,8 @@ namespace AuraRippleColor
             using (Font titleFont = new Font("Microsoft YaHei UI", 12F, FontStyle.Bold, GraphicsUnit.Point))
             using (Font subFont = new Font("Microsoft YaHei UI", 8F, FontStyle.Regular, GraphicsUnit.Point))
             using (Font metaFont = new Font("Microsoft YaHei UI", 8.5F, FontStyle.Regular, GraphicsUnit.Point))
+            using (Font tinyTitleFont = new Font("Microsoft YaHei UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point))
+            using (Font tinySubFont = new Font("Microsoft YaHei UI", 7F, FontStyle.Regular, GraphicsUnit.Point))
             using (StringFormat ell = new StringFormat())
             {
                 ell.Trimming = StringTrimming.EllipsisCharacter;
@@ -118,42 +131,92 @@ namespace AuraRippleColor
                         using (Pen pen = new Pen(penCol, sel ? 1.8f : 1f)) g.DrawPath(pen, path);
                     }
 
+                    bool tiny = r.Height < 55;
+                    if (tiny)
+                    {
+                        string secondTiny = zh ? p.En.ToUpperInvariant() : p.Zh;
+                        using (SolidBrush tb = new SolidBrush(Color.White))
+                        {
+                            g.DrawString(p.Name(zh), tinyTitleFont, tb, new RectangleF(r.X + 8, r.Y + 2, r.Width - 16, 16), ell);
+                        }
+                        using (SolidBrush tb = new SolidBrush(sel ? Color.FromArgb(160, 205, 235) : Color.FromArgb(130, 140, 156)))
+                        {
+                            g.DrawString(secondTiny, tinySubFont, tb, new RectangleF(r.X + 8, r.Y + 17, r.Width - 16, 11), ell);
+                        }
+                        float tX = r.X + 8;
+                        float tY = r.Y + 29;
+                        float tStep = 9f;
+                        int maxT = p.Layers.Count;
+                        while (maxT > 1 && tX + maxT * tStep > r.Right - 8) maxT--;
+                        for (int li = 0; li < maxT; li++)
+                        {
+                            PresetLayer layer = p.Layers[li];
+                            Color cc = p.DisplayColor(layer);
+                            using (SolidBrush cb = new SolidBrush(cc)) g.FillRectangle(cb, tX, tY, 8f, 8f);
+                            using (Pen cp = new Pen(layer.IsEditable ? Color.White : Color.FromArgb(150, 150, 150), layer.IsEditable ? 1.4f : 1f)) g.DrawRectangle(cp, tX, tY, 8f, 8f);
+                            tX += tStep;
+                        }
+                        if (maxT < p.Layers.Count)
+                        {
+                            using (SolidBrush tb = new SolidBrush(Color.FromArgb(120, 132, 148)))
+                            {
+                                g.DrawString("+" + (p.Layers.Count - maxT).ToString(), tinySubFont, tb, new RectangleF(tX + 1, tY - 3, 26, 12), ell);
+                            }
+                        }
+                        continue;
+                    }
+                    bool compact = r.Height < 100;
+                    float titleY = compact ? r.Y + 3 : r.Y + 9;
+                    float subY = compact ? r.Y + 22 : r.Y + 34;
+                    float chipY = compact ? r.Y + 39 : r.Y + 57;
+                    float chipSize = compact ? 10f : 13f;
+                    float chipStep = compact ? 12.5f : 19f;
+                    float metaY = compact ? r.Y + 51 : r.Y + 80;
                     string second = zh ? p.En.ToUpperInvariant() : p.Zh;
                     using (SolidBrush tb = new SolidBrush(Color.White))
                     {
-                        g.DrawString(p.Name(zh), titleFont, tb, new RectangleF(r.X + 14, r.Y + 9, r.Width - 28, 24), ell);
+                        g.DrawString(p.Name(zh), compact ? subFont : titleFont, tb, new RectangleF(r.X + 14, titleY, r.Width - 28, compact ? 18 : 24), ell);
                     }
                     using (SolidBrush tb = new SolidBrush(sel ? Color.FromArgb(160, 205, 235) : Color.FromArgb(130, 140, 156)))
                     {
-                        g.DrawString(second, subFont, tb, new RectangleF(r.X + 14, r.Y + 34, r.Width - 28, 16), ell);
+                        g.DrawString(second, subFont, tb, new RectangleF(r.X + 14, subY, r.Width - 28, compact ? 13 : 16), ell);
                     }
 
-                    // layer color chips
+                    // layer color chips (cap to the available width so presets with many layers still fit)
                     float chipX = r.X + 14;
-                    float chipY = r.Y + 57;
-                    for (int li = 0; li < p.Layers.Count; li++)
+                    int maxChips = p.Layers.Count;
+                    while (maxChips > 1 && chipX + maxChips * chipStep > r.Right - 150) maxChips--;
+                    for (int li = 0; li < maxChips; li++)
                     {
                         PresetLayer layer = p.Layers[li];
                         Color cc = p.DisplayColor(layer);
                         using (SolidBrush cb = new SolidBrush(cc))
                         {
-                            g.FillRectangle(cb, chipX, chipY, 13, 13);
+                            g.FillRectangle(cb, chipX, chipY, chipSize, chipSize);
                         }
                         using (Pen cp = new Pen(layer.IsEditable ? Color.White : Color.FromArgb(150, 150, 150), layer.IsEditable ? 1.6f : 1f))
                         {
-                            g.DrawRectangle(cp, chipX, chipY, 13, 13);
+                            g.DrawRectangle(cp, chipX, chipY, chipSize, chipSize);
                         }
-                        chipX += 19;
+                        chipX += chipStep;
+                    }
+                    if (maxChips < p.Layers.Count)
+                    {
+                        using (SolidBrush tb = new SolidBrush(Color.FromArgb(120, 132, 148)))
+                        {
+                            g.DrawString("+" + (p.Layers.Count - maxChips).ToString(), subFont, tb, new RectangleF(chipX, chipY - 2, 28, 14), ell);
+                        }
+                        chipX += 26;
                     }
                     string layersText = zh ? "图层颜色（白框 = 可快捷改色）" : "Layer colors (white frame = recolorable)";
                     using (SolidBrush tb = new SolidBrush(Color.FromArgb(120, 132, 148)))
                     {
-                        g.DrawString(layersText, subFont, tb, new RectangleF(chipX + 4, chipY - 1, r.Right - chipX - 18, 16), ell);
+                        g.DrawString(layersText, subFont, tb, new RectangleF(chipX + 4, chipY - (compact ? 3 : 1), r.Right - chipX - 18, compact ? 14 : 16), ell);
                     }
 
                     using (SolidBrush tb = new SolidBrush(sel ? Color.FromArgb(178, 190, 206) : Color.FromArgb(130, 140, 156)))
                     {
-                        g.DrawString(p.Meta(zh), metaFont, tb, new RectangleF(r.X + 14, r.Y + 80, r.Width - 28, 20), ell);
+                        g.DrawString(p.Meta(zh), compact ? subFont : metaFont, tb, new RectangleF(r.X + 14, metaY, r.Width - 28, compact ? 16 : 20), ell);
                     }
                 }
             }

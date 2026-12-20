@@ -86,6 +86,18 @@ EffectDef { Id, Zh, En, DescZh, DescEn, MetaZh, MetaEn, DefaultColorHex,
 
 改色目标按预设写在 `preset.ini`：`color_effect`、`default_color`，以及可选的 `color2_effect`、`color2_default`、`color2_zh`、`color2_en` 等。原 `UserFiles\love.xml` 全程不修改。
 
+### 极光主题预设
+
+`profiles/G815LW/presets/{aurora,sakura,abyss,neon}/` 是四套配色变体（**极光之息 / Aurora Veil**、**樱花夜 / Sakura Night**、**深海微光 / Abyss Glow**、**赛博霓虹 / Neon Pulse**）。每份脚本有 13 层，从上到下的优先级为：
+
+- `Comet0`：横贯全部 98 键的柔光流星；
+- `Breathing1`、`Breathing2`、`Breathing3`：10 + 10 + 9 = 29 颗错相闪烁星点，`SineWave` 频率 0.52 / 0.60 / 0.68；
+- `Breathing4` … `Breathing9`：6 条呼吸渐变行光带（`SineWave` 0.30–0.40），把 98 键分为 F 区、数字行、QWERTY、主键区、下排字母、最底排（默认配色 `#5B3CFF → #4B6BFF → #2EA8FF → #22E0D0 → #38F2A4 → #2AB7C9`，紫 → 蓝 → 青 → 薄荷）；
+- `Static10`：全部 98 键的深色夜空底色；
+- `Breathing11`：底部边缘 12 灯；`Breathing12`：顶部 5 个辅助灯。
+
+滑块元数据写在 `preset.ini`：`star_effects=Breathing1,Breathing2,Breathing3`、`comet_effects=Comet0`、`speed_min`/`speed_max`（0.4–1.8）、`star_min`/`star_max`（0.0–1.2）、`comet_min`/`comet_max`（0.0–1.0）。流动速度按比例重写所有 `SineWave`/呼吸层的 `<freq>`；星光与流星亮度按比例缩放各自 `initColor` 的 HSL 亮度，0% 时同时写入 `<max>0</max><min>0</min>` 让该层透明关闭而不是压暗下层。`Matches` 会归一化这些频率/波形范围，并从 live 脚本回读全部数值。
+
 ## 本版本未包含
 
 - 单个按键效果内多颜色（颜色槽分离 / 彩虹环）——需要继续实验 wave 槽位；工程预设已支持多图层分别改色，见上。

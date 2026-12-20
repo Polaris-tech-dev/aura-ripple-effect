@@ -235,14 +235,20 @@ namespace AuraRippleColor
         private EffectGallery gallery;
         private ProjectGallery presetGallery;
         private Label lblHint, lblEffName, lblEffDesc, lblEffMeta, lblColorTarget;
+        private Label lblSpeed, lblSpeedVal, lblStars, lblStarVal, lblComet, lblCometVal;
+        private TrackBar trkSpeed, trkStars, trkComet;
         private Button btnTabEffects, btnTabPresets;
         private readonly List<Button> targetButtons = new List<Button>();
         private List<ProjectPreset> projectPresets;
         private ProjectPreset currentPreset;
         private bool presetMode = false;
+        private bool uiSync = false;
         private Color effectColor = Color.White;
         private Color[] presetColors = new Color[0];
         private int selectedColorTarget = 0;
+        private double presetSpeed = 1.0;
+        private double presetStars = 1.0;
+        private double presetComet = 1.0;
         private ColorWheel wheel;
         private Panel colorSwatch;
         private Panel boxR, boxG, boxB;
@@ -315,6 +321,7 @@ namespace AuraRippleColor
             Color initial = Color.White;
             int presetIdx = -1;
             Color[] initialPresetColors = null;
+            double initialPresetSpeed = 1.0, initialPresetStars = 1.0, initialPresetComet = 1.0;
             string liveText = null;
             try { if (File.Exists(scriptPath)) liveText = File.ReadAllText(scriptPath); }
             catch { }
@@ -323,10 +330,14 @@ namespace AuraRippleColor
                 for (int i = 0; i < projectPresets.Count; i++)
                 {
                     Color[] pc;
-                    if (projectPresets[i].Matches(liveText, out pc))
+                    double sp, sb, cb;
+                    if (projectPresets[i].Matches(liveText, out pc, out sp, out sb, out cb))
                     {
                         presetIdx = i;
                         initialPresetColors = pc;
+                        initialPresetSpeed = sp;
+                        initialPresetStars = sb;
+                        initialPresetComet = cb;
                         break;
                     }
                 }
@@ -344,6 +355,9 @@ namespace AuraRippleColor
                 presetGallery.SelectIndex(presetIdx, false);
                 presetColors = initialPresetColors ?? currentPreset.DefaultColors();
                 selectedColorTarget = 0;
+                presetSpeed = initialPresetSpeed;
+                presetStars = initialPresetStars;
+                presetComet = initialPresetComet;
                 SelectPreset(presetIdx, false);
             }
             else
@@ -493,6 +507,117 @@ namespace AuraRippleColor
             lblColorTarget.TextAlign = ContentAlignment.MiddleLeft;
             lblColorTarget.Visible = false;
             Controls.Add(lblColorTarget);
+
+            lblSpeed = new Label();
+            lblSpeed.Text = T("流动速度", "Flow speed");
+            lblSpeed.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+            lblSpeed.ForeColor = Color.FromArgb(172, 184, 200);
+            lblSpeed.AutoSize = false;
+            lblSpeed.Size = new Size(84, 20);
+            lblSpeed.Location = new Point(24, 566);
+            lblSpeed.TextAlign = ContentAlignment.MiddleLeft;
+            lblSpeed.Visible = false;
+            Controls.Add(lblSpeed);
+
+            trkSpeed = new TrackBar();
+            trkSpeed.Minimum = 40;
+            trkSpeed.Maximum = 180;
+            trkSpeed.Value = 100;
+            trkSpeed.TickFrequency = 10;
+            trkSpeed.SmallChange = 5;
+            trkSpeed.LargeChange = 20;
+            trkSpeed.AutoSize = false;
+            trkSpeed.Size = new Size(188, 24);
+            trkSpeed.Location = new Point(112, 564);
+            trkSpeed.BackColor = Color.FromArgb(30, 30, 30);
+            trkSpeed.TabStop = false;
+            trkSpeed.Visible = false;
+            trkSpeed.ValueChanged += PresetSlider_Changed;
+            Controls.Add(trkSpeed);
+
+            lblSpeedVal = new Label();
+            lblSpeedVal.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+            lblSpeedVal.ForeColor = Color.FromArgb(140, 200, 255);
+            lblSpeedVal.AutoSize = false;
+            lblSpeedVal.Size = new Size(90, 20);
+            lblSpeedVal.Location = new Point(306, 566);
+            lblSpeedVal.TextAlign = ContentAlignment.MiddleLeft;
+            lblSpeedVal.Visible = false;
+            Controls.Add(lblSpeedVal);
+
+            lblStars = new Label();
+            lblStars.Text = T("星光亮度", "Star glow");
+            lblStars.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+            lblStars.ForeColor = Color.FromArgb(172, 184, 200);
+            lblStars.AutoSize = false;
+            lblStars.Size = new Size(84, 20);
+            lblStars.Location = new Point(24, 590);
+            lblStars.TextAlign = ContentAlignment.MiddleLeft;
+            lblStars.Visible = false;
+            Controls.Add(lblStars);
+
+            trkStars = new TrackBar();
+            trkStars.Minimum = 0;
+            trkStars.Maximum = 120;
+            trkStars.Value = 100;
+            trkStars.TickFrequency = 10;
+            trkStars.SmallChange = 5;
+            trkStars.LargeChange = 10;
+            trkStars.AutoSize = false;
+            trkStars.Size = new Size(188, 24);
+            trkStars.Location = new Point(112, 588);
+            trkStars.BackColor = Color.FromArgb(30, 30, 30);
+            trkStars.TabStop = false;
+            trkStars.Visible = false;
+            trkStars.ValueChanged += PresetSlider_Changed;
+            Controls.Add(trkStars);
+
+            lblStarVal = new Label();
+            lblStarVal.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+            lblStarVal.ForeColor = Color.FromArgb(140, 200, 255);
+            lblStarVal.AutoSize = false;
+            lblStarVal.Size = new Size(90, 20);
+            lblStarVal.Location = new Point(306, 590);
+            lblStarVal.TextAlign = ContentAlignment.MiddleLeft;
+            lblStarVal.Visible = false;
+            Controls.Add(lblStarVal);
+
+            lblComet = new Label();
+            lblComet.Text = T("流星亮度", "Comet glow");
+            lblComet.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+            lblComet.ForeColor = Color.FromArgb(172, 184, 200);
+            lblComet.AutoSize = false;
+            lblComet.Size = new Size(84, 20);
+            lblComet.Location = new Point(24, 614);
+            lblComet.TextAlign = ContentAlignment.MiddleLeft;
+            lblComet.Visible = false;
+            Controls.Add(lblComet);
+
+            trkComet = new TrackBar();
+            trkComet.Minimum = 0;
+            trkComet.Maximum = 100;
+            trkComet.Value = 100;
+            trkComet.TickFrequency = 10;
+            trkComet.SmallChange = 5;
+            trkComet.LargeChange = 10;
+            trkComet.AutoSize = false;
+            trkComet.Size = new Size(188, 24);
+            trkComet.Location = new Point(112, 612);
+            trkComet.BackColor = Color.FromArgb(30, 30, 30);
+            trkComet.TabStop = false;
+            trkComet.Visible = false;
+            trkComet.ValueChanged += PresetSlider_Changed;
+            Controls.Add(trkComet);
+
+            lblCometVal = new Label();
+            lblCometVal.Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Regular, GraphicsUnit.Point);
+            lblCometVal.ForeColor = Color.FromArgb(140, 200, 255);
+            lblCometVal.AutoSize = false;
+            lblCometVal.Size = new Size(90, 20);
+            lblCometVal.Location = new Point(306, 614);
+            lblCometVal.TextAlign = ContentAlignment.MiddleLeft;
+            lblCometVal.Visible = false;
+            Controls.Add(lblCometVal);
 
             // ---------------- right column: color picker ----------------
             wheel = new ColorWheel();
@@ -855,6 +980,83 @@ namespace AuraRippleColor
             SetColor(presetColors[idx]);
         }
 
+        private void PresetSlider_Changed(object sender, EventArgs e)
+        {
+            if (uiSync || busy || !presetMode || currentPreset == null) return;
+            presetSpeed = Math.Max(currentPreset.SpeedMin, Math.Min(currentPreset.SpeedMax, trkSpeed.Value / 100.0));
+            presetStars = Math.Max(currentPreset.StarBrightnessMin, Math.Min(currentPreset.StarBrightnessMax, trkStars.Value / 100.0));
+            presetComet = Math.Max(currentPreset.CometBrightnessMin, Math.Min(currentPreset.CometBrightnessMax, trkComet.Value / 100.0));
+            UpdatePresetSliders();
+            RefreshPresetPreview();
+        }
+
+        private void RefreshPresetPreview()
+        {
+            if (keyPreview == null) return;
+            if (presetMode)
+            {
+                keyPreview.SetPresetColors(presetColors);
+                keyPreview.SetPresetParams(presetSpeed, presetStars, presetComet);
+            }
+            else
+            {
+                keyPreview.SetColor(wheel.SelectedColor);
+            }
+        }
+
+        private void UpdatePresetSliders()
+        {
+            if (lblSpeed == null) return;
+            bool hasSpeed = presetMode && currentPreset != null && currentPreset.HasBreathLayers;
+            bool hasStars = presetMode && currentPreset != null && currentPreset.HasStarLayers;
+            bool hasComet = presetMode && currentPreset != null && currentPreset.HasCometLayers;
+            lblSpeed.Visible = trkSpeed.Visible = lblSpeedVal.Visible = hasSpeed;
+            lblStars.Visible = trkStars.Visible = lblStarVal.Visible = hasStars;
+            lblComet.Visible = trkComet.Visible = lblCometVal.Visible = hasComet;
+            if (!hasSpeed && !hasStars && !hasComet) return;
+            uiSync = true;
+            if (hasSpeed)
+            {
+                int min = (int)Math.Round(currentPreset.SpeedMin * 100.0);
+                int max = (int)Math.Round(currentPreset.SpeedMax * 100.0);
+                trkSpeed.Minimum = min;
+                trkSpeed.Maximum = max;
+                int sv = (int)Math.Round(presetSpeed * 100.0);
+                if (sv < min) sv = min;
+                if (sv > max) sv = max;
+                trkSpeed.Value = sv;
+                lblSpeedVal.Text = (sv / 100.0).ToString("0.00", CultureInfo.InvariantCulture) + "×";
+                trkSpeed.Enabled = !busy;
+            }
+            if (hasStars)
+            {
+                int min = (int)Math.Round(currentPreset.StarBrightnessMin * 100.0);
+                int max = (int)Math.Round(currentPreset.StarBrightnessMax * 100.0);
+                trkStars.Minimum = min;
+                trkStars.Maximum = max;
+                int bv = (int)Math.Round(presetStars * 100.0);
+                if (bv < min) bv = min;
+                if (bv > max) bv = max;
+                trkStars.Value = bv;
+                lblStarVal.Text = bv.ToString(CultureInfo.InvariantCulture) + "%";
+                trkStars.Enabled = !busy;
+            }
+            if (hasComet)
+            {
+                int min = (int)Math.Round(currentPreset.CometBrightnessMin * 100.0);
+                int max = (int)Math.Round(currentPreset.CometBrightnessMax * 100.0);
+                trkComet.Minimum = min;
+                trkComet.Maximum = max;
+                int cv = (int)Math.Round(presetComet * 100.0);
+                if (cv < min) cv = min;
+                if (cv > max) cv = max;
+                trkComet.Value = cv;
+                lblCometVal.Text = cv.ToString(CultureInfo.InvariantCulture) + "%";
+                trkComet.Enabled = !busy;
+            }
+            uiSync = false;
+        }
+
         private void ShowPresetMode(bool on)
         {
             presetMode = on && projectPresets != null && projectPresets.Count > 0;
@@ -875,6 +1077,7 @@ namespace AuraRippleColor
             }
             UpdateModeInfo();
             UpdateTargetButtons();
+            UpdatePresetSliders();
             StyleTabs();
         }
 
@@ -904,14 +1107,19 @@ namespace AuraRippleColor
             {
                 presetColors = currentPreset.DefaultColors();
                 selectedColorTarget = 0;
+                presetSpeed = 1.0;
+                presetStars = 1.0;
+                presetComet = 1.0;
             }
             if (selectedColorTarget < 0 || selectedColorTarget >= presetColors.Length) selectedColorTarget = 0;
             if (!presetMode) ShowPresetMode(true);
             keyPreview.SetPreset(currentPreset, presetColors, true);
+            keyPreview.SetPresetParams(presetSpeed, presetStars, presetComet);
             UpdateModeInfo();
             UpdateTargetButtons();
+            UpdatePresetSliders();
             if (presetColors.Length > 0) SetColor(presetColors[selectedColorTarget]);
-            else keyPreview.SetPresetColors(presetColors);
+            else RefreshPresetPreview();
         }
 
         private void SelectEffect(int idx, bool applyDefaultColor)
@@ -1023,7 +1231,11 @@ namespace AuraRippleColor
             lblHex.Text = ColorMath.Hex(c);
             if (keyPreview != null)
             {
-                if (presetMode) keyPreview.SetPresetColors(presetColors);
+                if (presetMode)
+                {
+                    keyPreview.SetPresetColors(presetColors);
+                    keyPreview.SetPresetParams(presetSpeed, presetStars, presetComet);
+                }
                 else keyPreview.SetColor(c);
             }
         }
@@ -1127,7 +1339,7 @@ namespace AuraRippleColor
             if (presetMode)
             {
                 if (currentPreset == null) throw new Exception(T("没有可用的预设。", "No preset is selected."));
-                txt = currentPreset.BuildScript(presetColors);
+                txt = currentPreset.BuildScript(presetColors, presetSpeed, presetStars, presetComet);
             }
             else
             {
@@ -1193,6 +1405,9 @@ namespace AuraRippleColor
             btnTabEffects.Enabled = false;
             btnTabPresets.Enabled = false;
             for (int i = 0; i < targetButtons.Count; i++) targetButtons[i].Enabled = false;
+            trkSpeed.Enabled = false;
+            trkStars.Enabled = false;
+            trkComet.Enabled = false;
             keyPreview.Enabled = false;
             lblStatus.ForeColor = Color.FromArgb(140, 200, 255);
             lblStatus.Text = T("正在应用效果，请稍候…（Aura Creator 未打开或最小化时会自动处理）", "Applying effect, please wait... (Aura Creator will be started or restored automatically)");
@@ -1213,20 +1428,29 @@ namespace AuraRippleColor
                 RestoreScript(original);
             }
             Cursor = Cursors.Default;
+            busy = false;
+            RestoreInteractiveUi();
             if (success)
             {
-                busy = false;
-                DialogResult = DialogResult.OK;
-                Close();
+                lblStatus.ForeColor = Color.FromArgb(120, 230, 160);
+                lblStatus.Text = T("已应用到键盘 ✓ 可以继续调整并再次应用", "Applied to keyboard ✓ Keep adjusting and apply again");
+                try { Activate(); BringToFront(); } catch { }
                 return;
             }
             lblStatus.Text = "";
+            MessageBox.Show(this,
+                T("应用失败：", "Apply failed: ") + errMsg + T("\n\n请确认 Aura Creator 可以正常打开后重试。当前已生效的灯效未被改动。",
+                "\n\nPlease make sure Aura Creator is installed and can open normally, then try again. The currently active lighting was not changed."),
+                T("Aura FX Lab", "Aura FX Lab"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+
+        private void RestoreInteractiveUi()
+        {
             wheel.Enabled = true;
             gallery.Enabled = true;
             presetGallery.Enabled = true;
             btnTabEffects.Enabled = true;
             btnTabPresets.Enabled = projectPresets.Count > 0;
-            UpdateTargetButtons();
             keyPreview.Enabled = true;
             btnOk.Enabled = true;
             btnCancel.Enabled = true;
@@ -1234,11 +1458,8 @@ namespace AuraRippleColor
             btnPreset.Enabled = true;
             btnAddCustom.Enabled = true;
             btnClearCustom.Enabled = true;
-            busy = false;
-            MessageBox.Show(this,
-                T("应用失败：", "Apply failed: ") + errMsg + T("\n\n请确认 Aura Creator 可以正常打开后重试。当前已生效的灯效未被改动。",
-                "\n\nPlease make sure Aura Creator is installed and can open normally, then try again. The currently active lighting was not changed."),
-                T("Aura FX Lab", "Aura FX Lab"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            UpdateTargetButtons();
+            UpdatePresetSliders();
         }
 
         protected override void Dispose(bool disposing)

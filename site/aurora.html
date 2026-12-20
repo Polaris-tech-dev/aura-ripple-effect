@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>极光之息 · Aurora Veil — Aura FX Lab 预览站</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; --bg:#0d1018; --panel:#171c27; --line:#293142; --muted:#9aa8bd; --dim:#6e7b90; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    background:
+      radial-gradient(1200px 620px at 12% -10%, #182a5a 0%, rgba(18,42,90,0) 62%),
+      radial-gradient(1000px 560px at 92% 0%, #3a1a52 0%, rgba(58,26,82,0) 60%),
+      radial-gradient(900px 420px at 50% 110%, #0d3b46 0%, rgba(13,59,70,0) 65%),
+      var(--bg);
+    color:#eef2f8; font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif; min-height:100vh;
+  }
+  .wrap { max-width: 1360px; margin:0 auto; padding:22px 22px 34px; }
+  h1 { margin:0 0 8px; font-size:26px; font-weight:650; letter-spacing:.3px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  h1 .en { font-size:13px; letter-spacing:2px; text-transform:uppercase; color:#9fc8e8; font-weight:600; margin-top:4px; }
+  .badge { font-size:11px; font-weight:600; letter-spacing:.5px; color:#c6e9ff; background:rgba(108,200,255,.12); border:1px solid rgba(108,200,255,.35); border-radius:999px; padding:4px 11px; }
+  .sub { margin:0; color:var(--muted); font-size:13.5px; line-height:1.7; max-width:1100px; }
+  .sub b { color:#e8f1fb; font-weight:600; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; background:rgba(24,29,40,.82); border:1px solid var(--line); border-radius:16px; padding:12px 16px; margin:16px 0 16px; backdrop-filter: blur(6px); }
+  .ctl-label { font-size:12px; color:var(--dim); white-space:nowrap; }
+  .themes { display:flex; gap:6px; flex-wrap:wrap; }
+  .themes button { appearance:none; border:1px solid #2c3649; background:#121722; color:#c6d2e2; padding:7px 13px; border-radius:10px; cursor:pointer; font:inherit; font-size:12.5px; transition: all .15s; }
+  .themes button:hover { border-color:#4b5d7a; color:#fff; }
+  .themes button.active { background:linear-gradient(135deg, rgba(91,60,255,.35), rgba(34,224,208,.22)); border-color:#6cc8ff; color:#fff; box-shadow:0 0 0 1px rgba(108,200,255,.25) inset; }
+  .slider { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--muted); }
+  input[type=range] { width:110px; accent-color:#6cc8ff; }
+  .pill { margin-left:auto; font-size:12px; color:var(--muted); background:#111621; border:1px solid var(--line); border-radius:999px; padding:6px 12px; white-space:nowrap; }
+  .pill b { color:#e8f1fb; }
+  .stage { position:relative; background:#080a10; border:1px solid #222b3b; border-radius:20px; padding:14px; box-shadow: 0 24px 70px rgba(0,0,0,.45), 0 0 80px rgba(72,120,255,.08); }
+  canvas { width:100%; height:auto; display:block; border-radius:12px; }
+  .grid { display:grid; grid-template-columns: 1.35fr 1fr; gap:16px; margin-top:16px; }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:linear-gradient(180deg,#1c2230 0%,#161b26 100%); border:1px solid var(--line); border-radius:16px; padding:15px 18px; }
+  .card h2 { margin:0 0 8px; font-size:14px; font-weight:650; letter-spacing:.3px; }
+  .row { display:flex; gap:11px; align-items:flex-start; font-size:12.8px; color:var(--muted); line-height:1.68; margin:7px 0; }
+  .dot { width:11px; height:11px; border-radius:4px; flex:none; margin-top:4px; border:1px solid rgba(255,255,255,.28); }
+  .row b { color:#e9f1fb; font-weight:600; }
+  .chips { display:flex; gap:4px; margin-top:6px; flex-wrap:wrap; }
+  .chip { width:26px; height:16px; border-radius:4px; border:1px solid rgba(255,255,255,.2); }
+  footer { margin-top:14px; color:var(--dim); font-size:12px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div style="position:relative;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 22px;background:#0d1119;border-bottom:1px solid #222a38;font:13px 'Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif;color:#9fb3c8">
+  <a href="index.html" style="color:#6cc8ff;text-decoration:none;font-weight:600">← 预览站首页</a>
+  <span style="opacity:.35">/</span>
+  <span style="color:#d7e3f2">极光之息 · Aurora Veil</span>
+  <span style="margin-left:auto;display:flex;gap:14px;flex-wrap:wrap">
+    <a href="effects.html" style="color:#9fb3c8;text-decoration:none">按键特效</a>
+    <a href="heartbeat.html" style="color:#9fb3c8;text-decoration:none">心跳节奏</a>
+    <a href="aurora.html" style="color:#9fb3c8;text-decoration:none">极光之息</a>
+    <a href="https://github.com/Polaris-tech-dev/aura-ripple-effect" style="color:#9fb3c8;text-decoration:none">GitHub ↗</a>
+  </span>
+</div>
+
+<div class="wrap">
+  <h1>极光之息 <span class="en">Aurora Veil</span> <span class="badge">交互预览 · 4 套主题</span></h1>
+  <p class="sub">一个偏梦境感的氛围预设：键盘像夜空一样铺开<b>紫 → 蓝 → 青 → 薄荷绿</b>的极光渐变光带，各行光带呼吸错相形成缓缓流动的极光帷幕；<b>星点</b>在键帽间错落闪烁，一道<b>暖香槟色柔光流星</b>定期横贯整个键盘；机身边缘 12 灯和顶部 5 灯同步泛着极光浅光。四个主题都已加入 Aura FX Lab 的「我的预设」，可在这里实时试色与调节，再打开桌面软件一键应用。</p>
+  <div class="controls">
+    <span class="ctl-label">主题</span>
+    <div class="themes" id="themes"></div>
+    <label class="slider">流动速度 <input id="speed" type="range" min="0.4" max="1.8" step="0.05" value="1"></label>
+    <label class="slider">星光亮度 <input id="stars" type="range" min="0" max="1.2" step="0.05" value="1"></label>
+    <label class="slider">流星亮度 <input id="comet" type="range" min="0" max="1" step="0.05" value="1"></label>
+    <span class="pill">当前主题：<b id="themeName">极光之息</b></span>
+  </div>
+  <div class="stage"><canvas id="cv" width="1320" height="520"></canvas></div>
+  <div class="grid">
+    <div class="card">
+      <h2>画面构成（从上到下）</h2>
+      <div class="row"><span class="dot" id="dSky"></span><div><b>夜空底色 / 极光光带（6 行渐变 + 流动呼吸）</b>：F 区 → 数字行 → QWERTY 行 → 主键区 → 下排字母 → 最底排，依次从深紫过渡到蓝、青、薄荷与深青；每行呼吸相位错开，形成向下流淌的极光。</div></div>
+      <div class="row"><span class="dot" id="dStar"></span><div><b>星点（3 组 29 颗错相闪烁）</b>：冰白、浅蓝白与暖白小星散布在键位之间，亮度轻微起伏，给画面一点“夜空”的呼吸感。</div></div>
+      <div class="row"><span class="dot" id="dComet"></span><div><b>柔光流星</b>：暖香槟色的柔和光带周期性地从左向右横贯整个键盘，轻轻盖过极光与星点，像一道划过夜空的微光。</div></div>
+      <div class="row"><span class="dot" id="dEdge"></span><div><b>机身边缘 12 灯 + 顶部 5 辅助灯</b>：跟着主题的浅色版本缓慢呼吸（默认冰青 / 浅青白），和主光带呼应。</div></div>
+    </div>
+    <div class="card">
+      <h2>主题配色</h2>
+      <div class="chips" id="chips"></div>
+      <div class="row"><div id="themeDesc"></div></div>
+      <div class="row"><div>四个主题都已加入 Aura FX Lab 的「我的预设」，选好主题后可在桌面软件里一键应用并继续微调。</div></div>
+      <div class="row"><div>提示：拖动上方滑块可以试不同的流动速度、星光与流星亮度（0% 即关闭），点主题按钮可以切换四种气质。</div></div>
+    </div>
+  </div>
+  <footer>Aura FX Lab 预览站 · 极光之息 / Aurora Veil · 4 套主题与 3 项实时调节；预览为近似模拟，真机观感以实际键盘为准。</footer>
+</div>
+<script>
+const DATA = {"leds": [{"k": 0, "x": 0.0, "y": 5.199999999999999, "py": 0.0, "w": 1.74, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 1, "x": 0.6, "y": 5.199999999999999, "py": 0.0, "w": 1.74, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 49, "x": 39.4, "y": 5.199999999999999, "py": 0.0, "w": 1.5, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 50, "x": 40.0, "y": 5.199999999999999, "py": 0.0, "w": 1.5, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 51, "x": 0.0, "y": 5.199999999999999, "py": 0.6, "w": 1.74, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 101, "x": 40.0, "y": 5.199999999999999, "py": 0.6, "w": 1.5, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 109, "x": 7.4, "y": 6.0, "py": 6.0, "w": 1.74, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 112, "x": 9.3, "y": 6.0, "py": 6.0, "w": 1.74, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 115, "x": 11.2, "y": 6.0, "py": 6.0, "w": 1.74, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 118, "x": 13.1, "y": 6.0, "py": 6.0, "w": 1.74, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 122, "x": 15.0, "y": 6.0, "py": 6.0, "w": 1.74, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 155, "x": 3.6, "y": 7.8, "py": 7.8, "w": 1.74, "h": 1.66, "name": "Escape", "label": "Esc", "band": 0}, {"k": 160, "x": 7.4, "y": 7.8, "py": 7.8, "w": 1.74, "h": 1.66, "name": "F1", "label": "F1", "band": 0}, {"k": 163, "x": 9.3, "y": 7.8, "py": 7.8, "w": 1.74, "h": 1.66, "name": "F2", "label": "F2", "band": 0}, {"k": 166, "x": 11.3, "y": 7.8, "py": 7.8, "w": 1.74, "h": 1.66, "name": "F3", "label": "F3", "band": 0}, {"k": 170, "x": 13.3, "y": 7.8, "py": 7.8, "w": 1.74, "h": 1.66, "name": "F4", "label": "F4", "band": 0}, {"k": 174, "x": 15.7, "y": 7.8, "py": 7.8, "w": 1.74, "h": 1.66, "name": "F5", "label": "F5", "band": 0}, {"k": 177, "x": 17.6, "y": 7.8, "py": 7.8, "w": 1.74, "h": 1.66, "name": "F6", "label": "F6", "band": 0}, {"k": 180, "x": 19.6, "y": 7.8, "py": 7.8, "w": 1.74, "h": 1.66, "name": "F7", "label": "F7", "band": 0}, {"k": 183, "x": 21.5, "y": 7.8, "py": 7.8, "w": 1.74, "h": 1.66, "name": "F8", "label": "F8", "band": 0}, {"k": 188, "x": 24.0, "y": 7.8, "py": 7.8, "w": 1.74, "h": 1.66, "name": "F9", "label": "F9", "band": 0}, {"k": 191, "x": 25.9, "y": 7.8, "py": 7.8, "w": 1.74, "h": 1.66, "name": "F10", "label": "F10", "band": 0}, {"k": 194, "x": 27.8, "y": 7.8, "py": 7.8, "w": 1.74, "h": 1.66, "name": "F11", "label": "F11", "band": 0}, {"k": 196, "x": 29.7, "y": 7.8, "py": 7.8, "w": 1.74, "h": 1.66, "name": "F12", "label": "F12", "band": 0}, {"k": 198, "x": 31.8, "y": 7.8, "py": 7.8, "w": 1.5, "h": 1.66, "name": "Delete", "label": "Del", "band": 0}, {"k": 199, "x": 33.4, "y": 7.8, "py": 7.8, "w": 1.5, "h": 1.66, "name": "Pause", "label": "Pause", "band": 0}, {"k": 200, "x": 35.0, "y": 7.8, "py": 7.8, "w": 1.5, "h": 1.66, "name": "Snapshot", "label": "PrtSc", "band": 0}, {"k": 201, "x": 36.6, "y": 7.8, "py": 7.8, "w": 1.5, "h": 1.66, "name": "Home", "label": "Home", "band": 0}, {"k": 206, "x": 3.6, "y": 9.4, "py": 9.4, "w": 1.74, "h": 1.66, "name": "VK_OEM_3", "label": "`", "band": 1}, {"k": 208, "x": 5.5, "y": 9.4, "py": 9.4, "w": 1.74, "h": 1.66, "name": "Number1", "label": "1", "band": 1}, {"k": 211, "x": 7.4, "y": 9.4, "py": 9.4, "w": 1.74, "h": 1.66, "name": "Number2", "label": "2", "band": 1}, {"k": 214, "x": 9.3, "y": 9.4, "py": 9.4, "w": 1.74, "h": 1.66, "name": "Number3", "label": "3", "band": 1}, {"k": 217, "x": 11.2, "y": 9.4, "py": 9.4, "w": 1.74, "h": 1.66, "name": "Number4", "label": "4", "band": 1}, {"k": 220, "x": 13.1, "y": 9.4, "py": 9.4, "w": 1.74, "h": 1.66, "name": "Number5", "label": "5", "band": 1}, {"k": 224, "x": 15.0, "y": 9.4, "py": 9.4, "w": 1.74, "h": 1.66, "name": "Number6", "label": "6", "band": 1}, {"k": 227, "x": 16.9, "y": 9.4, "py": 9.4, "w": 1.74, "h": 1.66, "name": "Number7", "label": "7", "band": 1}, {"k": 230, "x": 18.8, "y": 9.4, "py": 9.4, "w": 1.74, "h": 1.66, "name": "Number8", "label": "8", "band": 1}, {"k": 233, "x": 20.7, "y": 9.4, "py": 9.4, "w": 1.74, "h": 1.66, "name": "Number9", "label": "9", "band": 1}, {"k": 236, "x": 22.6, "y": 9.4, "py": 9.4, "w": 1.74, "h": 1.66, "name": "Number0", "label": "0", "band": 1}, {"k": 239, "x": 24.5, "y": 9.4, "py": 9.4, "w": 1.74, "h": 1.66, "name": "VK_OEM_MINUS", "label": "-", "band": 1}, {"k": 243, "x": 26.4, "y": 9.4, "py": 9.4, "w": 1.74, "h": 1.66, "name": "VK_OEM_PLUS", "label": "=", "band": 1}, {"k": 246, "x": 29.0, "y": 9.4, "py": 9.4, "w": 3.5, "h": 1.66, "name": "Back", "label": "Backspace", "band": 1}, {"k": 249, "x": 31.8, "y": 9.4, "py": 9.4, "w": 1.45, "h": 1.58, "name": "NumberKeyLock", "label": "NumLk", "band": 1}, {"k": 250, "x": 33.4, "y": 9.4, "py": 9.4, "w": 1.45, "h": 1.58, "name": "Divide", "label": "Divide", "band": 1}, {"k": 251, "x": 35.0, "y": 9.4, "py": 9.4, "w": 1.45, "h": 1.58, "name": "Multiply", "label": "Multiply", "band": 1}, {"k": 252, "x": 36.6, "y": 9.4, "py": 9.4, "w": 1.45, "h": 1.58, "name": "Subtract", "label": "Subtract", "band": 1}, {"k": 257, "x": 4.0, "y": 11.3, "py": 11.3, "w": 2.6, "h": 1.66, "name": "Tab", "label": "Tab", "band": 2}, {"k": 260, "x": 6.4, "y": 11.3, "py": 11.3, "w": 1.74, "h": 1.66, "name": "Q", "label": "Q", "band": 2}, {"k": 263, "x": 8.3, "y": 11.3, "py": 11.3, "w": 1.74, "h": 1.66, "name": "W", "label": "W", "band": 2}, {"k": 267, "x": 10.2, "y": 11.3, "py": 11.3, "w": 1.74, "h": 1.66, "name": "E", "label": "E", "band": 2}, {"k": 270, "x": 12.1, "y": 11.3, "py": 11.3, "w": 1.74, "h": 1.66, "name": "R", "label": "R", "band": 2}, {"k": 273, "x": 14.0, "y": 11.3, "py": 11.3, "w": 1.74, "h": 1.66, "name": "T", "label": "T", "band": 2}, {"k": 276, "x": 15.9, "y": 11.3, "py": 11.3, "w": 1.74, "h": 1.66, "name": "Y", "label": "Y", "band": 2}, {"k": 279, "x": 17.8, "y": 11.3, "py": 11.3, "w": 1.74, "h": 1.66, "name": "U", "label": "U", "band": 2}, {"k": 282, "x": 19.7, "y": 11.3, "py": 11.3, "w": 1.74, "h": 1.66, "name": "I", "label": "I", "band": 2}, {"k": 286, "x": 21.6, "y": 11.3, "py": 11.3, "w": 1.74, "h": 1.66, "name": "O", "label": "O", "band": 2}, {"k": 289, "x": 23.5, "y": 11.3, "py": 11.3, "w": 1.74, "h": 1.66, "name": "P", "label": "P", "band": 2}, {"k": 292, "x": 25.4, "y": 11.3, "py": 11.3, "w": 1.74, "h": 1.66, "name": "VK_OEM_4", "label": "[", "band": 2}, {"k": 295, "x": 27.3, "y": 11.3, "py": 11.3, "w": 1.74, "h": 1.66, "name": "VK_OEM_6", "label": "]", "band": 2}, {"k": 298, "x": 29.5, "y": 11.3, "py": 11.3, "w": 1.74, "h": 1.66, "name": "VK_OEM_5", "label": "\\", "band": 2}, {"k": 300, "x": 31.8, "y": 11.3, "py": 11.3, "w": 1.45, "h": 1.58, "name": "NumberPad7", "label": "Num7", "band": 2}, {"k": 301, "x": 33.4, "y": 11.3, "py": 11.3, "w": 1.45, "h": 1.58, "name": "NumberPad8", "label": "Num8", "band": 2}, {"k": 302, "x": 35.0, "y": 11.3, "py": 11.3, "w": 1.45, "h": 1.58, "name": "NumberPad9", "label": "Num9", "band": 2}, {"k": 354, "x": 36.6, "y": 12.2, "py": 12.2, "w": 1.45, "h": 3.5, "name": "Add", "label": "Add", "band": 2}, {"k": 360, "x": 4.3, "y": 13.1, "py": 13.1, "w": 3.0, "h": 1.66, "name": "CapitalLock", "label": "Caps", "band": 3}, {"k": 363, "x": 6.9, "y": 13.1, "py": 13.1, "w": 1.74, "h": 1.66, "name": "A", "label": "A", "band": 3}, {"k": 366, "x": 8.8, "y": 13.1, "py": 13.1, "w": 1.74, "h": 1.66, "name": "S", "label": "S", "band": 3}, {"k": 369, "x": 10.7, "y": 13.1, "py": 13.1, "w": 1.74, "h": 1.66, "name": "D", "label": "D", "band": 3}, {"k": 373, "x": 12.6, "y": 13.1, "py": 13.1, "w": 1.74, "h": 1.66, "name": "F", "label": "F", "band": 3}, {"k": 376, "x": 14.5, "y": 13.1, "py": 13.1, "w": 1.74, "h": 1.66, "name": "G", "label": "G", "band": 3}, {"k": 379, "x": 16.4, "y": 13.1, "py": 13.1, "w": 1.74, "h": 1.66, "name": "H", "label": "H", "band": 3}, {"k": 382, "x": 18.3, "y": 13.1, "py": 13.1, "w": 1.74, "h": 1.66, "name": "J", "label": "J", "band": 3}, {"k": 385, "x": 20.2, "y": 13.1, "py": 13.1, "w": 1.74, "h": 1.66, "name": "K", "label": "K", "band": 3}, {"k": 388, "x": 22.1, "y": 13.1, "py": 13.1, "w": 1.74, "h": 1.66, "name": "L", "label": "L", "band": 3}, {"k": 392, "x": 24.0, "y": 13.1, "py": 13.1, "w": 1.74, "h": 1.66, "name": "VK_OEM_1", "label": ";", "band": 3}, {"k": 395, "x": 25.9, "y": 13.1, "py": 13.1, "w": 1.74, "h": 1.66, "name": "VK_OEM_7", "label": "'", "band": 3}, {"k": 399, "x": 28.9, "y": 13.1, "py": 13.1, "w": 4.0, "h": 1.66, "name": "Enter", "label": "Enter", "band": 3}, {"k": 402, "x": 31.8, "y": 13.1, "py": 13.1, "w": 1.45, "h": 1.58, "name": "NumberPad4", "label": "Num4", "band": 3}, {"k": 403, "x": 33.4, "y": 13.1, "py": 13.1, "w": 1.45, "h": 1.58, "name": "NumberPad5", "label": "Num5", "band": 3}, {"k": 404, "x": 35.0, "y": 13.1, "py": 13.1, "w": 1.45, "h": 1.58, "name": "NumberPad6", "label": "Num6", "band": 3}, {"k": 411, "x": 4.7, "y": 15.1, "py": 15.1, "w": 4.0, "h": 1.66, "name": "LeftShift", "label": "L-Shift", "band": 4}, {"k": 416, "x": 7.8, "y": 15.1, "py": 15.1, "w": 1.74, "h": 1.66, "name": "Z", "label": "Z", "band": 4}, {"k": 419, "x": 9.7, "y": 15.1, "py": 15.1, "w": 1.74, "h": 1.66, "name": "X", "label": "X", "band": 4}, {"k": 422, "x": 11.6, "y": 15.1, "py": 15.1, "w": 1.74, "h": 1.66, "name": "C", "label": "C", "band": 4}, {"k": 425, "x": 13.5, "y": 15.1, "py": 15.1, "w": 1.74, "h": 1.66, "name": "V", "label": "V", "band": 4}, {"k": 428, "x": 15.4, "y": 15.1, "py": 15.1, "w": 1.74, "h": 1.66, "name": "B", "label": "B", "band": 4}, {"k": 431, "x": 17.3, "y": 15.1, "py": 15.1, "w": 1.74, "h": 1.66, "name": "N", "label": "N", "band": 4}, {"k": 435, "x": 19.2, "y": 15.1, "py": 15.1, "w": 1.74, "h": 1.66, "name": "M", "label": "M", "band": 4}, {"k": 438, "x": 21.1, "y": 15.1, "py": 15.1, "w": 1.74, "h": 1.66, "name": "VK_OEM_COMMA", "label": ",", "band": 4}, {"k": 441, "x": 23.0, "y": 15.1, "py": 15.1, "w": 1.74, "h": 1.66, "name": "VK_OEM_PERIOD", "label": ".", "band": 4}, {"k": 444, "x": 24.9, "y": 15.1, "py": 15.1, "w": 1.74, "h": 1.66, "name": "VK_OEM_2", "label": "/", "band": 4}, {"k": 448, "x": 27.4, "y": 15.1, "py": 15.1, "w": 3.0, "h": 1.66, "name": "RightShift", "label": "R-Shift", "band": 4}, {"k": 451, "x": 29.8, "y": 15.1, "py": 15.1, "w": 1.74, "h": 1.66, "name": "Up", "label": "▲", "band": 4}, {"k": 453, "x": 31.8, "y": 15.1, "py": 15.1, "w": 1.45, "h": 1.58, "name": "NumberPad1", "label": "Num1", "band": 4}, {"k": 454, "x": 33.4, "y": 15.1, "py": 15.1, "w": 1.45, "h": 1.58, "name": "NumberPad2", "label": "Num2", "band": 4}, {"k": 455, "x": 35.0, "y": 15.1, "py": 15.1, "w": 1.45, "h": 1.58, "name": "NumberPad3", "label": "Num3", "band": 4}, {"k": 507, "x": 36.7, "y": 15.9, "py": 15.9, "w": 1.45, "h": 3.5, "name": "Enter", "label": "Enter", "band": 4}, {"k": 512, "x": 3.9, "y": 16.9, "py": 16.9, "w": 2.5, "h": 1.66, "name": "LeftControl", "label": "L-Ctrl", "band": 5}, {"k": 514, "x": 5.9, "y": 16.9, "py": 16.9, "w": 1.74, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 518, "x": 7.8, "y": 16.9, "py": 16.9, "w": 1.74, "h": 1.66, "name": "LeftWindows", "label": "Win", "band": 5}, {"k": 521, "x": 9.7, "y": 16.9, "py": 16.9, "w": 1.74, "h": 1.66, "name": "LeftMenu", "label": "Alt", "band": 5}, {"k": 530, "x": 15.4, "y": 16.9, "py": 16.9, "w": 9.2, "h": 1.66, "name": "Space", "label": "Space", "band": 5}, {"k": 540, "x": 21.2, "y": 16.9, "py": 16.9, "w": 1.74, "h": 1.66, "name": "RightMenu", "label": "Alt", "band": 5}, {"k": 543, "x": 23.1, "y": 16.9, "py": 16.9, "w": 1.74, "h": 1.66, "name": "Snapshot", "label": "PrtSc", "band": 5}, {"k": 546, "x": 25.0, "y": 16.9, "py": 16.9, "w": 2.6, "h": 1.66, "name": "RightControl", "label": "R-Ctrl", "band": 5}, {"k": 551, "x": 27.9, "y": 16.9, "py": 16.9, "w": 1.74, "h": 1.66, "name": "Left", "label": "◀", "band": 5}, {"k": 553, "x": 29.8, "y": 16.9, "py": 16.9, "w": 1.74, "h": 1.66, "name": "Down", "label": "▼", "band": 5}, {"k": 554, "x": 31.7, "y": 16.9, "py": 16.9, "w": 1.45, "h": 1.58, "name": "Right", "label": "▶", "band": 5}, {"k": 556, "x": 33.4, "y": 16.9, "py": 16.9, "w": 3.2, "h": 1.58, "name": "NumberPad0", "label": "Num0", "band": 5}, {"k": 557, "x": 35.0, "y": 16.9, "py": 16.9, "w": 1.45, "h": 1.58, "name": "Delete", "label": "Del", "band": 5}, {"k": 570, "x": 8.6, "y": 18.3, "py": 18.3, "w": 1.74, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 612, "x": 0.0, "y": 18.25, "py": 28.4, "w": 1.74, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 662, "x": 40.0, "y": 18.25, "py": 28.4, "w": 1.45, "h": 1.58, "name": "", "label": "", "band": -1}, {"k": 663, "x": 0.0, "y": 18.25, "py": 29.0, "w": 1.74, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 664, "x": 0.6, "y": 18.25, "py": 29.0, "w": 1.74, "h": 1.66, "name": "", "label": "", "band": -1}, {"k": 712, "x": 39.4, "y": 18.25, "py": 29.0, "w": 1.45, "h": 1.58, "name": "", "label": "", "band": -1}, {"k": 713, "x": 40.0, "y": 18.25, "py": 29.0, "w": 1.45, "h": 1.58, "name": "", "label": "", "band": -1}], "edge": [0, 1, 49, 50, 51, 101, 612, 662, 663, 664, 712, 713], "status": [109, 112, 115, 118, 122], "starPhase": {"155": 0.0, "174": 0.0, "194": 0.0, "214": 0.0, "227": 0.0, "267": 0.0, "289": 0.0, "388": 0.0, "425": 0.0, "301": 0.0, "166": 0.34, "180": 0.34, "208": 0.34, "224": 0.34, "233": 0.34, "260": 0.34, "279": 0.34, "376": 0.34, "416": 0.34, "441": 0.34, "170": 0.67, "188": 0.67, "199": 0.67, "211": 0.67, "220": 0.67, "270": 0.67, "286": 0.67, "369": 0.67, "385": 0.67}, "minX": -1.0, "maxX": 41.0, "minY": 4.199999999999999, "maxY": 19.3};
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const pad = 20;
+const scale = Math.min((W - pad*2) / (DATA.maxX - DATA.minX), (H - pad*2) / (DATA.maxY - DATA.minY));
+const ox = (W - (DATA.maxX - DATA.minX) * scale) / 2;
+const oy = (H - (DATA.maxY - DATA.minY) * scale) / 2;
+const edgeSet = new Set(DATA.edge), statusSet = new Set(DATA.status);
+const starPhase = DATA.starPhase;
+const byKey = new Map(DATA.leds.map(l => [l.k, l]));
+const cometKeys = DATA.leds.filter(l => l.band >= 0);
+const minCometX = Math.min(...cometKeys.map(l => l.x));
+const maxCometX = Math.max(...cometKeys.map(l => l.x));
+
+const THEMES = [
+  { id:'aurora', zh:'极光之息', en:'Aurora Veil',
+    bands:['#5B3CFF','#4B6BFF','#2EA8FF','#22E0D0','#38F2A4','#2AB7C9'],
+    edge:'#4DE8DB', top5:'#B7F6FF', comet:'#FFE7B0', star:'#FFFFFF',
+    desc:'默认主题：紫罗兰 → 电光蓝 → 湖青 → 薄荷绿的极光渐变，配暖香槟色流星与冰白星点，清冷又梦幻。' },
+  { id:'sakura', zh:'樱花夜', en:'Sakura Night',
+    bands:['#7B2CBF','#C43B8F','#FF5C8A','#FF8FA3','#FFC2A8','#FFE0C2'],
+    edge:'#FF9EB5', top5:'#FFE4EC', comet:'#FFF4D6', star:'#FFFFFF',
+    desc:'第二主题：梅紫 → 玫瑰 → 珊瑚 → 蜜桃 → 奶油杏的夜樱渐变，流星偏暖白，像春夜里飘落的花瓣光。' },
+  { id:'abyss', zh:'深海微光', en:'Abyss Glow',
+    bands:['#0B2A6B','#0E4C8A','#0B808C','#10BFA8','#35F0C0','#7BFFE0'],
+    edge:'#35E6D0', top5:'#B6FFF4', comet:'#CFFBFF', star:'#FFFFFF',
+    desc:'第三主题：藏蓝 → 海蓝 → 蓝绿 → 生物荧光青的深海渐变，流星是冷调的浅青白，安静、深邃、不刺眼。' },
+  { id:'neon', zh:'赛博霓虹', en:'Neon Pulse',
+    bands:['#FF2D95','#C026D3','#7C3AED','#2563EB','#06B6D4','#22D3EE'],
+    edge:'#FF4FD8', top5:'#9BF7FF', comet:'#FFFFFF', star:'#FFFFFF',
+    desc:'第四主题：玫红 → 紫 → 靛蓝 → 电光青，更高对比、更未来感，适合想要酷一点的赛博氛围时使用。' }
+];
+let theme = THEMES[0];
+let speed = 1.0, starGain = 1.0, cometGain = 1.0;
+let paused = false, t = 0.0;
+const themesEl = document.getElementById('themes');
+const chipsEl = document.getElementById('chips');
+const themeNameEl = document.getElementById('themeName');
+const themeDescEl = document.getElementById('themeDesc');
+function hexToRgb(hex) {
+  const h = hex.replace('#','');
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+function rgbCss(c, a) {
+  const r = Math.max(0, Math.min(255, Math.round(c[0])));
+  const g = Math.max(0, Math.min(255, Math.round(c[1])));
+  const b = Math.max(0, Math.min(255, Math.round(c[2])));
+  return a === undefined ? `rgb(${r},${g},${b})` : `rgba(${r},${g},${b},${a})`;
+}
+const rgbBands = THEMES.map(th => th.bands.map(hexToRgb));
+function applyTheme(th) {
+  theme = th;
+  document.querySelectorAll('.themes button').forEach(b => b.classList.toggle('active', b.dataset.id === th.id));
+  themeNameEl.textContent = th.zh + ' · ' + th.en;
+  themeDescEl.textContent = th.desc;
+  document.getElementById('dSky').style.background = th.bands[2];
+  document.getElementById('dStar').style.background = th.star;
+  document.getElementById('dComet').style.background = th.comet;
+  document.getElementById('dEdge').style.background = th.edge;
+  chipsEl.innerHTML = '';
+  for (const c of th.bands) {
+    const d = document.createElement('span'); d.className = 'chip'; d.style.background = c; d.title = c; chipsEl.appendChild(d);
+  }
+}
+for (const th of THEMES) {
+  const b = document.createElement('button'); b.dataset.id = th.id; b.textContent = th.zh + ' · ' + th.en;
+  b.onclick = () => applyTheme(th); themesEl.appendChild(b);
+}
+document.getElementById('speed').addEventListener('input', e => { speed = parseFloat(e.target.value); });
+document.getElementById('stars').addEventListener('input', e => { starGain = parseFloat(e.target.value); });
+document.getElementById('comet').addEventListener('input', e => { cometGain = parseFloat(e.target.value); });
+applyTheme(THEMES[0]);
+
+function roundRect(x,y,w,h,r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+function ledPoint(l){ return [ox + (l.x - DATA.minX)*scale, oy + (l.y - DATA.minY)*scale]; }
+function mixAdd(target, color, a) {
+  target[0] += color[0] * a; target[1] += color[1] * a; target[2] += color[2] * a;
+}
+function keyColorAt(l, time) {
+  if (edgeSet.has(l.k) || statusSet.has(l.k)) {
+    const isTop = statusSet.has(l.k);
+    const phase = time * speed * 0.22 + (isTop ? 0.32 : 0.08);
+    const a = (isTop ? 0.62 : 0.48) + (isTop ? 0.34 : 0.44) * (0.5 + 0.5 * Math.sin(2 * Math.PI * phase));
+    const c = hexToRgb(isTop ? theme.top5 : theme.edge);
+    return [c[0] * a, c[1] * a, c[2] * a];
+  }
+  if (l.band < 0) return null;
+  const bandRgb = rgbBands[THEMES.indexOf(theme)][l.band];
+  const w = 0.5 + 0.5 * Math.sin(2 * Math.PI * (time * speed * 0.27 + l.band * 0.135) + (l.x / 40) * 1.5);
+  let bright = 0.26 + 0.64 * Math.pow(w, 1.55);
+  // subtle diagonal shimmer, like a curtain of light
+  const shimmer = Math.pow(0.5 + 0.5 * Math.sin(2 * Math.PI * (time * speed * 0.16 + l.x * 0.026 + l.y * 0.05)), 4);
+  bright += 0.11 * shimmer;
+  const col = [bandRgb[0] * bright, bandRgb[1] * bright, bandRgb[2] * bright];
+  // stars twinkle
+  const sp = starPhase[String(l.k)];
+  if (sp !== undefined) {
+    const tw = Math.pow(0.5 + 0.5 * Math.sin(2 * Math.PI * (time * speed * 0.42 + sp)), 2.6);
+    const starCol = hexToRgb(theme.star);
+    mixAdd(col, starCol, 0.95 * tw * starGain);
+  }
+  // champagne comet sweeping horizontally across the whole key area
+  const period = 4.9 / speed;
+  const phase = (time / period) % 1;
+  const head = phase * 1.55 - 0.28;
+  const u = (l.x - minCometX) / Math.max(0.001, maxCometX - minCometX);
+  const d = head - u;
+  const tail = 0.52;
+  if (cometGain > 0 && d >= 0 && d <= tail) {
+    const ca = Math.pow(1 - d / tail, 2.1) * 0.78 * cometGain;
+    mixAdd(col, hexToRgb(theme.comet), ca);
+  } else if (cometGain > 0 && d > tail && d <= tail + 0.08) {
+    const ca = Math.max(0, 1 - (d - tail) / 0.08) * 0.10 * cometGain;
+    mixAdd(col, hexToRgb(theme.comet), ca);
+  }
+  return col;
+}
+
+function draw(time){
+  ctx.clearRect(0,0,W,H);
+  // subtle night backdrop
+  const bg = ctx.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0, '#080b16'); bg.addColorStop(0.5, '#0a0e1c'); bg.addColorStop(1, '#0a1018');
+  ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+  // base keycaps
+  for (const l of DATA.leds) {
+    const [cx,cy] = ledPoint(l);
+    if (l.name) {
+      const w=l.w*scale, h=l.h*scale;
+      roundRect(cx-w/2, cy-h/2, w, h, 0.2*scale);
+      ctx.fillStyle = '#131a29'; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(120,140,185,.20)'; ctx.stroke();
+    } else {
+      const r = 0.26*scale;
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle='#111827'; ctx.fill();
+    }
+  }
+  // lit layers
+  for (const l of DATA.leds) {
+    const col = keyColorAt(l, time);
+    if (!col) continue;
+    const a = Math.max(col[0], col[1], col[2]) / 255;
+    if (a <= 0.015) continue;
+    const [cx,cy] = ledPoint(l);
+    const css = rgbCss(col);
+    ctx.save();
+    ctx.shadowColor = css; ctx.shadowBlur = (l.name ? 18 : 16) * Math.min(1.4, a);
+    if (l.name) {
+      const w=l.w*scale, h=l.h*scale;
+      roundRect(cx-w/2, cy-h/2, w, h, 0.2*scale);
+      ctx.fillStyle = css; ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.stroke();
+    } else {
+      const r = 0.28*scale;
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle = css; ctx.fill();
+    }
+    ctx.restore();
+  }
+  // key labels
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const l of DATA.leds) {
+    if (!l.name) continue;
+    const [cx,cy] = ledPoint(l);
+    const h = l.h*scale;
+    let fs = Math.min(14, Math.max(9, h*0.33));
+    if (l.label.length > 4) fs = Math.min(fs, 9.5);
+    ctx.font = `${fs}px "Segoe UI","Microsoft YaHei UI",sans-serif`;
+    ctx.fillStyle = 'rgba(235,242,255,.68)';
+    ctx.fillText(l.label, cx, cy);
+  }
+}
+
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (!paused) t += dt;
+  draw(t + 1.2);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
