@@ -1,33 +1,28 @@
 # Aura FX Lab
 
-一个独立的本地 **Aura Creator 灯效脚本 XML 生成、编辑与管理工具**，内置可直接使用的按键灯效预设和静止灯效图标预设，并提供真实键帽布局的虚拟键盘实时预览与深色取色器。**非官方项目，与 ASUS 无关联、未获其认可。**
+一个独立的本地 **Aura Creator 灯效脚本 XML 生成、编辑与管理工具**，内置多个可直接使用的按键灯效预设，并提供虚拟键盘实时预览与深色取色器。**非官方项目，与 ASUS 无关联、未获其认可。**
 
 [English README](README.md) · [效果参考](docs/EFFECTS.zh-CN.md) · [原理说明](docs/HOW_IT_WORKS.zh-CN.md) · [机型适配](docs/PORTING.zh-CN.md)
 
 ![Aura FX Lab](docs/screenshots/color-picker.png)
-
-![静止灯效](docs/screenshots/static-icons.png)
 
 ## 项目定位与合规说明
 
 Aura FX Lab 用于**生成、编辑和管理你自己 Aura Creator 工程的 XML 脚本**，同时提供一组好看的预设：
 
 - **生成**：根据设备 profile 与效果预设，合成 Aura Creator 脚本 XML（duration、length、freq、波形节点、`initColor`）。
-- **编辑**：切换预设，用取色器或 `scripts/set_color.ps1` 改颜色，在 `src/Effects.cs` 调整按键特效、在 `src/StaticFx.cs` 调整静止图标，管理自定义色槽。
+- **编辑**：切换预设，用取色器或 `scripts/set_color.ps1` 改颜色，在 `src/Effects.cs` 中调参数，管理自定义色槽。
 - **管理**：从 live 的 `ripple_effect.xml` 自动识别上次应用的效果和颜色；应用前备份、失败回滚；记住自定义色槽；支持随时重新应用当前 XML。
-- **预设**：8 个按键触发灯效 + 12 个静止灯效像素图标（每个图标可改颜色并选择 5 种闪烁方式），在 G815LW 真实键位布局上实时预览。
+- **预设**：8 个按键触发灯效，并在 G815LW 真实 LED 网格上实时预览。
 
 本项目**不是**破解工具、DRM 绕过工具、刷机工具、Aura Creator 修改版或服务替代品：不修改 ASUS 的二进制文件或服务，不绕过授权或付费功能，不需要管理员权限，也不联网。它只配合你自己已安装的 Aura Creator，以及你自己创建/导入的 `ripple_probe`（Ripple 效果）工程使用。点击“应用”时，程序通过 Windows UI Automation 触发 Aura Creator 自身的**保存并应用**按钮，并把生成好的 XML 写入你当前用户目录下的脚本文件；完整说明和限制见 [DISCLAIMER.md](DISCLAIMER.md) 与 [docs/HOW_IT_WORKS.zh-CN.md](docs/HOW_IT_WORKS.zh-CN.md)。
 
 ## 功能
 
-- **两个页签：按键特效 / 静止灯效。**
 - **8 个按键触发特效**（全部基于 Aura Creator 的 `CustomLinearWave` 径向波）：不按键时全黑，按哪个键就从哪个键的位置起效。
-- **12 个静止灯效像素图标**：心形、笑脸、星星、月亮、对勾、叉号、箭头、闪电、音符、王冠、幽灵、钻石。单色图标，各有默认色，支持 **5 种闪烁方式**：常亮、呼吸、慢闪、快闪、心跳。图标用 Aura Creator 原生波形（`ConstantWave`、`SineWave`、时间轴 `CustomLinearWave`）生成，只驱动点亮的键位。
-- **虚拟键盘实时预览**：按设备定义里的真实物理键位（`px, py`，含加宽大键，117 个 LED）绘制；按键特效页签可点击任意键从该键触发；静止图标按所选闪烁方式与颜色实时预览。
-- **静止灯效与按键特效互斥**：应用静止图标后，键盘常亮该图标；切回“按键特效”页签并重新应用即可恢复按键触发效果。
-- **取色器**：色环、饱和度/明度方块、RGB 输入、预设菜单、标准色块、自定义色槽。每个预设有自己的默认色，也可以随意改成任意颜色。
-- **一键应用**：把生成的 XML + 当前颜色写入 `ripple_effect.xml`，复用 Aura Creator 的“保存并应用”链路；自动启动/还原 Aura Creator，只保存 `ripple_probe` 工程。
+- **虚拟键盘实时预览**：使用 G815LW 的真实键位网格（117 个 LED）渲染；点击预览里的任意按键，就从那个键重新触发当前效果。
+- **取色器**：色环、饱和度/明度方块、RGB 输入、预设菜单、标准色块、自定义色槽。每个效果有自己的默认色，也可以随意改成任意颜色。
+- **一键应用**：把“选中的效果 + 当前颜色”合成为脚本，复用 Aura Creator 的“保存并应用”链路注入；自动启动/还原 Aura Creator，只保存 `ripple_probe` 工程。
 
 | # | 效果 | 手感 | 默认色 |
 |---|---|---|---|
@@ -40,16 +35,12 @@ Aura FX Lab 用于**生成、编辑和管理你自己 Aura Creator 工程的 XML
 | 7 | 柔光护盾 / Soft Halo | 按键周围晕开一小圈薄荷色柔光 | `#51FFB0` |
 | 8 | 脉冲星 / Pulsar | 亮窄环领跑，两道较弱尾环跟随 | `#7DF9FF` |
 
-**静止灯效图标：** 心形 Heart `#FF3399` · 笑脸 Smile `#FFC24A` · 星星 Star `#FFD24A` · 月亮 Moon `#7FD8FF` · 对勾 Check `#51FFB0` · 叉号 Cross `#FF3B4E` · 箭头 Arrow `#00E5FF` · 闪电 Bolt `#B366FF` · 音符 Note `#7DF9FF` · 王冠 Crown `#FFB020` · 幽灵 Ghost `#B9E6FF` · 钻石 Gem `#66F0FF`。**没有加入 ROG logo 预设**：键位点阵太粗放不出清晰 logo，同时也为避免使用官方商标。
-
 参数与效果模型见 [docs/EFFECTS.zh-CN.md](docs/EFFECTS.zh-CN.md)。
 
 ## 状态与兼容性
 
 - 已验证：**Aura Creator 4.7.4.0**、Windows 11（150% 缩放）、**G815LW** 配置（117 个 LED：98 个按键 + 19 个边缘/辅助灯，`WDL_NB_KB_RGB_LIGHTING`）。
-- 单峰（18 节点）、双峰（35 节点）、三峰（52 节点）按键特效脚本均已实测注入并被 LightingService 接受（`Apply Success`）。
-- 静止图标脚本（常亮 `ConstantWave`、呼吸 `SineWave` freq 0.4、慢闪/快闪/心跳时间轴 `CustomLinearWave`，仅包含图标的按键子集）也已实测注入并被接受（`Apply Success`）。
-- 预览是校准过的近似模拟，最终观感以键盘为准；图标未列入的键预计保持熄灭（适配新机型时需在真机确认）。
+- 单峰（18 节点）、双峰（35 节点）、三峰（52 节点）脚本均已实测注入并被 LightingService 接受（`Apply Success`）；预览是校准过的近似模拟，最终观感以键盘为准。
 - **设备 Profile 抽象**：所有设备相关内容都放在 `profiles/<id>/` 下。目前只带并验证了 `profiles/G815LW/`；无小键盘或其他配列/型号可按 [docs/PORTING.zh-CN.md](docs/PORTING.zh-CN.md) 增加 profile，无需改代码。
 - Aura Creator 升级可能改变界面自动化控件或工程/脚本格式导致失效，请视为实验性工具。
 - 依赖：Windows 10/11、已安装 Aura Creator 4.7.x、Windows PowerShell 5.1、.NET Framework 4.x（`csc.exe`，Win10/11 自带，仅编译 exe 时需要）。
@@ -72,7 +63,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
    - 打开 Aura Creator，在右上角工程下拉框选中 `ripple_probe`。
    - 该工程文件来自一台同时有 G815LW 键盘、ROG GLADIUS II CORE 鼠标和 Wallpaper 的机器。如果你的系统加载不正常，请按 [docs/PORTING.zh-CN.md](docs/PORTING.zh-CN.md) 用自己的设备新建 Ripple 工程并存为 `ripple_probe`。
 
-3. **运行 `AuraRippleColor.exe`**，在顶部选择“按键特效”或“静止灯效”页签，点选卡片/图标、按需调整颜色与闪烁方式，点 **应用**。
+3. **运行 `AuraRippleColor.exe`**，点选效果卡片，按需调整颜色，点 **应用**。
 
    后续流程：
    - 窗口基于 profile 的基础脚本，合成“选中效果 + 当前颜色”的脚本（length、freq、duration、波形节点、initColor）；
@@ -123,8 +114,7 @@ src/
   AuraRippleColor.cs        程序入口、颜色换算、色环控件
   MainForm.cs               Aura FX Lab 主窗口：预览、效果卡片、取色器、应用流程
   Effects.cs                8 个效果目录、波形数学、节点生成、脚本合成、profile 加载
-  StaticFx.cs               12 个静止图标预设、5×5 图标映射、闪烁包络、静止/闪烁脚本合成与识别
-  Preview.cs                设备布局加载 + 虚拟键盘动画预览控件（按键波纹 + 静止图标两种模式）
+  Preview.cs                设备布局加载 + 虚拟键盘动画预览控件
   InjectRipple.cs           注入器源码（等写入 → 覆盖 → 校验）
   app.manifest              DPI 感知 + 通用控件
   app.ico                   彩色色环图标（自绘原创）
@@ -135,14 +125,14 @@ scripts/
   color-cli.cmd             set_color.ps1 的命令行包装
 profiles/G815LW/
   profile.ini               profile 元数据（id、设备型号/csv、文件名）
-  layout.csv                key,gx,gy,px,py,name（117 个 LED：灯光网格 + 物理键位坐标，派生自 Aura Creator 的 WDL_G815LW.csv）
+  layout.csv                key,gx,gy,name（117 个 LED，派生自 Aura Creator 的 WDL_G815LW.csv）
   effect_base.xml           G815LW 的 CustomLinearWave 基础脚本（纯白涟漪、纯白）
   ripple_probe.project.xml  创建 ripple_probe 工程所用的 Aura Creator 工程文件
 docs/
-  EFFECTS.zh-CN.md          按键特效模型、静止图标、闪烁方式、全部参数与微调方法
+  EFFECTS.zh-CN.md          效果模型、全部参数、如何新增/微调效果
   HOW_IT_WORKS.zh-CN.md     波形、颜色、注入时序与预览原理
   PORTING.zh-CN.md          其他键盘的 profile 适配 / 其他 Aura Creator 版本
-  screenshots/              Aura FX Lab 截图：按键特效与静止灯效（中/英）
+  screenshots/              Aura FX Lab 窗口截图（中/英）
 ```
 
 ## 会涉及的 Aura Creator 文件

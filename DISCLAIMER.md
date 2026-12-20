@@ -6,7 +6,7 @@ Aura FX Lab is an independent, local **XML generation, editing and management to
 
 ## How it applies changes
 
-- The window generates the script XML locally (`src/Effects.cs`, `src/StaticFx.cs`, `src/MainForm.cs` — key-press wave scripts and static icon / blink scripts built on native Aura Creator wave types) and writes it to its own live file `ripple_effect.xml`; `scripts/set_color.ps1` edits the `initColor` block of that XML from the command line.
+- The window generates the script XML locally (`src/Effects.cs` + `src/MainForm.cs`) and writes it to its own live file `ripple_effect.xml`; `scripts/set_color.ps1` edits the `initColor` block of that XML from the command line.
 - When you click **Apply** (or run `scripts/apply_ripple.ps1`), Windows UI Automation is used to click the same **Save and Apply** button in your installed Aura Creator that you could click yourself. During that save, `inject_ripple.exe` (a local script-file writer) replaces `LocalState\UserScripts\ripple_probe.xml` with your generated XML and verifies the bytes stuck, so Aura Creator loads your edited script.
 - The tool never modifies Aura Creator binaries, LightingService, drivers or system settings. It does not click Save for any project other than `ripple_probe` and never saves or modifies the `love` project.
 - Everything happens inside the current user's own profile directories (`%LOCALAPPDATA%\Packages\B9ECED6F.AURACreator_*\LocalState\`). No administrator rights, no service, no network, no telemetry.
@@ -21,7 +21,7 @@ Aura FX Lab is an independent, local **XML generation, editing and management to
 This repository contains only original source code, documentation, screenshots and profile data under `profiles/G815LW/`:
 
 - `effect_base.xml` and `ripple_probe.project.xml` — two small XML configuration files in formats used by Aura Creator (a generated lighting script base and a user project layout);
-- `layout.csv` — a minimal `key,gx,gy,px,py,name` table derived from the local Aura Creator device definition `WDL_G815LW.csv` (LED index, lighting-grid position, physical key position and key name only; no binary data, images or ASUS code).
+- `layout.csv` — a minimal `key,gx,gy,name` table derived from the local Aura Creator device definition `WDL_G815LW.csv` (LED index, grid position and key name only; no binary data, images or ASUS code).
 
 No ASUS executables, DLLs, installers, images or decompiled code are included.
 

@@ -109,29 +109,6 @@ So the waveform is 0 (black) almost everywhere except a narrow, smooth bump arou
 
 The hand-made 18-node table above is the base case of a general builder in `src/Effects.cs`. An effect is a list of peaks `(Center, Width, Amp)`. Each peak contributes a `cos²(π/2 · s)` bump with 8 steps per side plus the phase 0 / 1 endpoints, so one peak yields the same 18 nodes as the original template, two peaks yield 35 nodes and three peaks yield 52 nodes. Peaks with `Center` below 1 lag behind the main ring and become inner trailing rings (Heartbeat, Comet Tail, Pulsar). Setting `duration` above `1 / freq` lets the same peak start another ring from the pressed key (Echo Sonar). The window builds the script on top of the profile's `profiles/G815LW/effect_base.xml`, replacing only `duration`, `length`, `freq`, `<customized>` and `<initColor>`. The live preview in the window evaluates the same model on the G815LW LED grid from `profiles/G815LW/layout.csv`. See [EFFECTS.md](EFFECTS.md) for all eight presets and their parameters.
 
-## 3b. Static icon scripts (静止灯效)
-
-Aura Creator writes different script shapes depending on the effect type of the project layer. Saving temporary probe projects with a Static (type 0), Breathing (type 1) and Flash (type 4) layer produced these native scripts in 4.7.4.0:
-
-| UI effect | effect key | `<wave>` type | wave parameters (speed 2) |
-|---|---|---|---|
-| 恒亮 Static | `Static0` | `ConstantWave` | `length=10 freq=0 start=0` |
-| 呼吸 Breathing | `Breathing0` | `SineWave` | `length=23 freq=0.8 start=1` |
-| 闪烁 Flash | `Strobing0` | `SawToothWave` | `length=23 freq=1.6 start=0` |
-
-All of them use `<trigger>OneTime</trigger>`, `<duration>-1</duration>`, `<period>4700</period>`, `<method key="point" />` and bind the wave to `ALPHA`. The single non-self-closing `<usage>...</usage>` block of the keyboards lists exactly which LEDs are driven.
-
-`src/StaticFx.cs` builds static icon scripts on this basis:
-
-- `StaticScriptBuilder.Build` starts from the profile's `effect_base.xml` and replaces only `effectProvider` (key `Static0` / `Breathing0` / `Strobing0`, period 4700, OneTime, duration -1), the keyboard `<usage>` block (only the lit LEDs of the icon) and `<effectList>` (point transform, one wave, `initColor`).
-- Blink modes map to native waves: Steady = `ConstantWave`; Breath = `SineWave` freq 0.4 (2.5 s); Slow/Fast = `CustomLinearWave` freq 0.8 / 3.2 with a squared on/off node list; Heartbeat = `CustomLinearWave` freq 0.833333 with two soft peaks per 1.2 s cycle.
-- `StaticScriptBuilder.Detect` recognises the live script (point transform, `OneTime`, wave type/frequency/nodes and the LED subset) and restores the selected icon, blink mode and color when the window is reopened.
-- Icons are 5×5 bitmaps in `StaticIconCatalog`; `StaticIconMapper` maps them onto the first five main key rows of the profile using physical `px` coordinates, so one icon definition adapts to the physical row lengths.
-
-### Preview rendering
-
-The virtual keyboard uses the physical key positions (`px, py`) from `profiles/<id>/layout.csv` and draws realistic keycap sizes (Space, Backspace, Tab, Caps Lock, Enter, Shift, Ctrl, numpad keys have per-name width/height overrides). Radial distance for key-press effects still uses the logical lighting grid (`gx, gy`). Static icons are previewed with the same blink envelopes as the generated waves, and the keycap that was pressed is only marked in the key-effects tab.
-
 ## 4. Color
 
 The color is stored in the effect's `<initColor>` block:

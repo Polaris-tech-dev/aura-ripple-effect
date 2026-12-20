@@ -12,7 +12,7 @@ if (-not (Test-Path -LiteralPath $csc)) {
 }
 
 if (-not $InjectorOnly) {
-  & $csc /nologo /target:winexe /out:"$root\AuraRippleColor.exe" /win32icon:"$root\src\app.ico" /win32manifest:"$root\src\app.manifest" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll "$root\src\AuraRippleColor.cs" "$root\src\MainForm.cs" "$root\src\Effects.cs" "$root\src\StaticFx.cs" "$root\src\Preview.cs"
+  & $csc /nologo /target:winexe /out:"$root\AuraRippleColor.exe" /win32icon:"$root\src\app.ico" /win32manifest:"$root\src\app.manifest" /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Core.dll "$root\src\AuraRippleColor.cs" "$root\src\MainForm.cs" "$root\src\Effects.cs" "$root\src\Preview.cs"
   if ($LASTEXITCODE -ne 0) { Write-Error "Failed to build AuraRippleColor.exe"; exit 1 }
   Write-Host "Built AuraRippleColor.exe"
 }

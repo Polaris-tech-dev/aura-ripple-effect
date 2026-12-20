@@ -72,64 +72,9 @@ The preview is an approximation calibrated for G815LW; the keyboard is the final
 3. Rebuild: `powershell -ExecutionPolicy Bypass -File .\build.ps1`.
 4. Run `AuraRippleColor.exe`, select the new card and click **Apply**. Check `inject_log.json` for `"ok": true`.
 
-## Static icons (静止灯效)
-
-The **Static Icons** tab draws a single-color pixel icon on a 5×5 block of keys. Every icon has a default color and one of five blink modes; both can be changed in the window before clicking **Apply**.
-
-| Icon | Default color | Lit keys | Icon | Default color | Lit keys |
-|---|---|---|---|---|---|
-| 心形 Heart | `#FF3399` | 16 | 笑脸 Smile | `#FFC24A` | 9 |
-| 星星 Star | `#FFD24A` | 12 | 月亮 Moon | `#7FD8FF` | 12 |
-| 对勾 Check | `#51FFB0` | 6 | 叉号 Cross | `#FF3B4E` | 9 |
-| 箭头 Arrow | `#00E5FF` | 11 | 闪电 Bolt | `#B366FF` | 12 |
-| 音符 Note | `#7DF9FF` | 10 | 王冠 Crown | `#FFB020` | 19 |
-| 幽灵 Ghost | `#B9E6FF` | 20 | 钻石 Gem | `#66F0FF` | 8 |
-
-The 5×5 bitmaps live in `StaticIconCatalog` (`src/StaticFx.cs`). `StaticIconMapper` maps each cell to the key of the profile's first five main key rows (rows with at least 8 named keys) that is nearest to a fixed physical column grid, so the icon sits on a consistent block of keys regardless of the row lengths. On G815LW the block is:
-
-```
-F5           F6        F7        F8           F9
-Number7      Number8   Number9   Number0      VK_OEM_MINUS
-Y            U         I         O            P
-H            J         K         L            VK_OEM_1
-B            N         M         VK_OEM_COMMA VK_OEM_PERIOD
-```
-
-Only the lit keys of the icon are written into the keyboard `<usage>` list of the generated script; the other LEDs are expected to stay dark.
-
-### Blink modes
-
-| Mode | Generated wave in the script | Preview envelope |
-|---|---|---|
-| 常亮 Steady | `ConstantWave` (native static, effect key `Static0`) | constant `1` |
-| 呼吸 Breath | `SineWave`, `freq = 0.4` (2.5 s period), `start = 1` (effect key `Breathing0`) | `0.5 - 0.5·cos(2π·freq·t)` |
-| 慢闪 Slow blink | `CustomLinearWave`, `freq = 0.8` (1.25 s period), on/off nodes `(0,1) (0.46,1) (0.5,0) (0.96,0) (1,1)` | same piecewise-linear nodes |
-| 快闪 Fast blink | same on/off nodes, `freq = 3.2` (0.3125 s period) | same piecewise-linear nodes |
-| 心跳 Heartbeat | `CustomLinearWave`, `freq = 0.833333333333` (1.2 s period), peaks `(0, .07, 1)` and `(.25, .085, .8)` → 35 nodes | `WaveMath` on the time phase |
-
-All blink scripts share the native static script layout discovered from Aura Creator 4.7.4.0:
-
-```xml
-<effectProvider><period>4700</period><queue>
-  <effect key="Static0"><viewport>Layer Probe_0</viewport><trigger>OneTime</trigger><delay>0</delay><duration>-1</duration><layer>0</layer></effect>
-</queue></effectProvider>
-...
-<effectList><effect key="Static0">
-  <viewportTransform><rotate><x>0</x><y>0</y><angle>0</angle></rotate><method key="point" /></viewportTransform>
-  <waveList><wave><type>ConstantWave</type><max>1</max><min>0</min><length>10</length><freq>0</freq><phase>0</phase><start>0</start><velocity>0</velocity><isCycle>0</isCycle><bindToSlot><slot key="ALPHA" /></bindToSlot></wave></waveList>
-  <initColor>...</initColor>
-</effect></effectList>
-```
-
-`StaticScriptBuilder.Build` starts from the profile's `effect_base.xml`, replaces only `effectProvider`, the keyboard `<usage>` block and `<effectList>`, and leaves the device mapping untouched. `StaticScriptBuilder.Detect` recognises these scripts (point transform, `OneTime`, wave type/frequency/nodes and LED subset) so reopening the window restores the active icon, blink mode and color.
-
-**ROG logo:** no logo preset is included. The 5×5–6×14 key block is too coarse to draw the ROG eye logo recognisably, and official ASUS/ROG trademarks and logos are avoided for compliance reasons.
-
 ## Not in this version
 
-- Multi-color static icons / pixel art (separate color groups).
-- Larger or scrolling text, clock / progress widgets, a free drawing canvas.
-- Local vision-model assisted icon generation (future discussion).
-- More than one color per key-press effect (separate color slots / rainbow rings).
-- Linear / column / row scan transforms; ambient backgrounds layered under key-press effects.
+- More than one color per effect (separate color slots / rainbow rings) — needs more experiments with wave slots.
+- Linear / column / row scan transforms.
+- Ambient background effects layered under the key-press effect.
 - External JSON preset packs and community effect sharing.
