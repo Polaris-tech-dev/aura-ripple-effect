@@ -8,7 +8,9 @@ An independent, local **Aura Creator script XML generation, editing and manageme
 
 ## Interactive preview website
 
-The `site/` folder is a dependency-free static website deployed to GitHub Pages by `.github/workflows/pages.yml`: **https://polaris-tech-dev.github.io/aura-ripple-effect/** (if the link is not live yet, open the repository **Settings → Pages → Build and deployment → Source: GitHub Actions**, then re-run the “Deploy preview site to GitHub Pages” workflow or push to `main`).
+The `site/` folder is a dependency-free static website. Its contents are also mirrored to the dedicated **`gh-pages`** branch for GitHub Pages: **https://polaris-tech-dev.github.io/aura-ripple-effect/**
+
+To publish it on your own fork: open the repository **Settings → Pages → Build and deployment**, set **Source** to **Deploy from a branch**, choose branch **`gh-pages`** and folder **`/ (root)`**, then click **Save**. GitHub builds the site automatically within about a minute. (No GitHub Actions workflow is required.)
 
 - `index.html` — hub linking all demos and the repository/docs.
 - `effects.html` — all 8 key-press effects; click any virtual key to trigger its ripple, switch between default colors and a custom color, pause the animation.

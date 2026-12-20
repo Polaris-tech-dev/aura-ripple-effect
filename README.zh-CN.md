@@ -8,7 +8,9 @@
 
 ## 在线交互预览站
 
-仓库里的 `site/` 是一个纯静态网站，由 `.github/workflows/pages.yml` 发布到 GitHub Pages：**https://polaris-tech-dev.github.io/aura-ripple-effect/**（如果链接还没生效：打开仓库 **Settings → Pages → Build and deployment → Source 选 GitHub Actions**，然后重新运行 “Deploy preview site to GitHub Pages” workflow 或再推一次 `main` 即可）。
+仓库里的 `site/` 是一个纯静态网站，其内容也同步放在专门的 **`gh-pages`** 分支上，用于 GitHub Pages 发布：**https://polaris-tech-dev.github.io/aura-ripple-effect/**
+
+启用方式：打开仓库 **Settings → Pages → Build and deployment**，把 **Source** 选为 **Deploy from a branch**，Branch 选 **`gh-pages`**，目录选 **`/ (root)`**，点击 **Save**；大约一分钟后 GitHub 会自动构建并发布。不需要 GitHub Actions workflow。
 
 - `index.html`：预览站首页，入口导航 + 项目介绍。
 - `effects.html`：8 个按键特效交互预览；点击虚拟键盘任意键触发波纹，可切换默认色 / 统一自定义色，支持暂停动画。
