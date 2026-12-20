@@ -19,6 +19,12 @@
 
 桌面软件内置同一套预览逻辑；网站用于无需安装即可在浏览器中试玩这些效果。
 
+### 一键下载 Windows 桌面版
+
+下载地址：**https://polaris-tech-dev.github.io/aura-ripple-effect/download/Aura-FX-Lab.zip**（预览站首页与顶部导航栏也有“一键下载桌面版”按钮）。
+
+压缩包内含 `AuraRippleColor.exe`、`inject_ripple.exe`、`scripts/`、`profiles/`、`src/`、文档与 README。请完整解压后运行 `AuraRippleColor.exe`；需要 Windows 10/11、Aura Creator 4.7.x 以及你自己创建的 `ripple_probe` 工程。需要重新打包时运行 `powershell -ExecutionPolicy Bypass -File .\scripts\package_release.ps1`：它会调用 `build.ps1` 编译最新源码、整理干净的发布目录，并生成 `site/download/Aura-FX-Lab.zip` 及对应 `.sha256`。
+
 ## 项目定位与合规说明
 
 Aura FX Lab 用于**生成、编辑和管理你自己 Aura Creator 工程的 XML 脚本**，同时提供一组好看的预设：
@@ -158,6 +164,7 @@ scripts/
   uia_invoke.ps1            UIA 点击按钮（InvokePattern → LegacyIAccessible → 鼠标回退）
   set_color.ps1             十六进制/预设色 → HSL initColor，并调用 apply
   color-cli.cmd             set_color.ps1 的命令行包装
+  package_release.ps1       编译两个 exe 并打包 site/download/Aura-FX-Lab.zip 与 .sha256
 profiles/G815LW/
   profile.ini               profile 元数据（id、设备型号/csv、文件名）
   layout.csv                key,gx,gy,px,py,name（117 个 LED）：gx,gy 为灯效逻辑网格（算波纹距离），px,py 为物理坐标（画键帽）
@@ -170,7 +177,7 @@ site/
   effects.html              8 个按键特效在线预览 + layout.json
   heartbeat.html            心跳节奏在线预览（两层独立取色）
   aurora.html               极光之息在线预览（4 主题 + 流动/星光/流星滑块）
-.github/workflows/pages.yml  自动部署 site/ 到 GitHub Pages
+  download/Aura-FX-Lab.zip  Windows 桌面版一键下载包及 .sha256（由 scripts/package_release.ps1 生成）
 docs/
   EFFECTS.zh-CN.md          效果模型、全部参数、如何新增/微调效果
   HOW_IT_WORKS.zh-CN.md     波形、颜色、注入时序与预览原理

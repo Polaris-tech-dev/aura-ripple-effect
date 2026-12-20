@@ -19,6 +19,12 @@ To publish it on your own fork: open the repository **Settings → Pages → Bui
 
 The same preview logic is built into the desktop app; the website is for trying the looks in any browser without installing anything.
 
+### Download the Windows desktop app
+
+One-click download: **https://polaris-tech-dev.github.io/aura-ripple-effect/download/Aura-FX-Lab.zip** (also linked from the preview site header and landing page).
+
+The zip contains `AuraRippleColor.exe`, `inject_ripple.exe`, `scripts/`, `profiles/`, `src/`, docs and README. Extract the whole folder and run `AuraRippleColor.exe`; it needs Windows 10/11, Aura Creator 4.7.x and your own `ripple_probe` project. To rebuild the package, run `powershell -ExecutionPolicy Bypass -File .\scripts\package_release.ps1` — it runs `build.ps1`, stages a clean copy and writes `site/download/Aura-FX-Lab.zip` plus its `.sha256`.
+
 ## Project positioning and compliance
 
 Aura FX Lab helps you **generate, edit and manage the XML script of your own Aura Creator project**, and ships with a set of good-looking presets:
@@ -158,6 +164,7 @@ scripts/
   uia_invoke.ps1             invokes a UIA button (InvokePattern -> LegacyIAccessible -> mouse)
   set_color.ps1              RGB/hex/preset -> HSL initColor, then apply
   color-cli.cmd              thin wrapper around set_color.ps1
+  package_release.ps1        build both exes and package site/download/Aura-FX-Lab.zip + .sha256
 profiles/G815LW/
   profile.ini                profile metadata (id, device model/csv, file names)
   layout.csv                 key,gx,gy,px,py,name for the 117 LEDs: logical grid (gx,gy) for wave distances, physical (px,py) for rendering
@@ -170,7 +177,7 @@ site/
   effects.html               online preview of the 8 key-press effects + layout.json
   heartbeat.html             online Heartbeat preview (two layer color pickers)
   aurora.html                online Aurora Veil preview (4 themes, flow/star/comet sliders)
-.github/workflows/pages.yml  deploy site/ to GitHub Pages
+  download/Aura-FX-Lab.zip   one-click Windows desktop download + .sha256 (built by scripts/package_release.ps1)
 docs/
   EFFECTS.md                 effect model, all parameters, how to add or tune effects
   HOW_IT_WORKS.md            how the wave, the color, the injection and the preview work
