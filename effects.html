@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>按键特效 · 8 个 — Aura FX Lab 预览站</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #121419;
+    --panel: #1c1f26;
+    --panel2: #171a20;
+    --line: #2a2f3a;
+    --line-hi: #3e4a5f;
+    --text: #eef1f6;
+    --muted: #98a2b3;
+    --dim: #6d7787;
+    --accent: #6cc8ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(1100px 520px at 12% -12%, #1a2740 0%, rgba(26,39,64,0) 62%),
+      radial-gradient(900px 480px at 92% 0%, #241b3a 0%, rgba(36,27,58,0) 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 22px 22px 34px; }
+  header h1 { margin: 0 0 8px; font-size: 22px; font-weight: 650; letter-spacing: .2px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .badge { font-size: 11px; font-weight: 600; letter-spacing: .5px; color: #bfe6ff; background: rgba(108,200,255,.12); border: 1px solid rgba(108,200,255,.35); border-radius: 999px; padding: 3px 10px; }
+  header p.sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+  header p.sub b { color: #d9e6f5; font-weight: 600; }
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+    background: rgba(28,31,38,.85); border: 1px solid var(--line); border-radius: 14px;
+    padding: 10px 14px; margin: 16px 0 18px;
+  }
+  .ctl-label { font-size: 12px; color: var(--dim); margin-right: -2px; }
+  .seg { display: flex; background: #111318; border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button { appearance: none; border: 0; background: transparent; color: var(--muted); padding: 6px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 12.5px; transition: background .12s, color .12s; }
+  .seg button:hover { color: #dfe7f2; }
+  .seg button.active { background: #2a3345; color: #fff; }
+  .swatches { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.16); cursor: pointer; padding: 0; transition: transform .1s, border-color .1s, box-shadow .1s; }
+  .sw:hover { transform: scale(1.12); }
+  .sw.active { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.18); }
+  input[type=color] { width: 34px; height: 28px; border: 0; background: transparent; padding: 0; cursor: pointer; }
+  .ctl-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .color-label { font-size: 12px; color: var(--dim); white-space: nowrap; }
+  .color-label b { color: #cdd7e5; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .btn { appearance: none; font: inherit; font-size: 12.5px; color: #dfe7f2; background: #232833; border: 1px solid var(--line); border-radius: 9px; padding: 6px 12px; cursor: pointer; }
+  .btn:hover { background: #2b3240; border-color: var(--line-hi); }
+  #grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 980px) { #grid { grid-template-columns: 1fr; } }
+  .card {
+    background: linear-gradient(180deg, #1f232c 0%, #191c23 100%);
+    border: 1px solid var(--line); border-radius: 16px; padding: 14px 14px 12px;
+    display: flex; flex-direction: column; gap: 9px; transition: border-color .15s, transform .15s;
+  }
+  .card:hover { border-color: var(--line-hi); }
+  .card .head { display: flex; align-items: baseline; gap: 9px; }
+  .card .num { font-size: 11px; color: var(--dim); width: 18px; flex: none; font-variant-numeric: tabular-nums; }
+  .card .zh { font-size: 15.5px; font-weight: 650; letter-spacing: .2px; }
+  .card .en { font-size: 10.5px; letter-spacing: .9px; text-transform: uppercase; color: var(--dim); }
+  .card .dot { width: 9px; height: 9px; border-radius: 50%; margin-left: auto; background: currentColor; box-shadow: 0 0 10px currentColor; flex: none; align-self: center; }
+  .card .desc { font-size: 12.5px; color: var(--muted); line-height: 1.55; min-height: 39px; }
+  .card .stage { border-radius: 11px; overflow: hidden; background: #0b0d11; border: 1px solid #222733; line-height: 0; }
+  .card canvas { width: 100%; height: auto; aspect-ratio: 520 / 150; display: block; cursor: pointer; touch-action: manipulation; }
+  .card .meta { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--dim); flex-wrap: wrap; }
+  .card .meta .key { color: #8fa1b8; }
+  footer { margin-top: 20px; color: var(--dim); font-size: 12px; line-height: 1.7; }
+  footer b { color: #aeb9c9; font-weight: 600; }
+</style>
+</head>
+<body>
+<div style="position:relative;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 22px;background:#0d1119;border-bottom:1px solid #222a38;font:13px 'Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif;color:#9fb3c8">
+  <a href="index.html" style="color:#6cc8ff;text-decoration:none;font-weight:600">← 预览站首页</a>
+  <span style="opacity:.35">/</span>
+  <span style="color:#d7e3f2">按键特效 · 8 个</span>
+  <span style="margin-left:auto;display:flex;gap:14px;flex-wrap:wrap">
+    <a href="effects.html" style="color:#9fb3c8;text-decoration:none">按键特效</a>
+    <a href="heartbeat.html" style="color:#9fb3c8;text-decoration:none">心跳节奏</a>
+    <a href="aurora.html" style="color:#9fb3c8;text-decoration:none">极光之息</a>
+    <a href="https://github.com/Polaris-tech-dev/aura-ripple-effect" style="color:#9fb3c8;text-decoration:none">GitHub ↗</a>
+  </span>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1>Aura FX Lab <span class="badge">按键特效 · 8 个</span></h1>
+    <p class="sub">
+      8 个按键触发特效同时实时演示 · 使用 <b>G815LW 真实键位坐标（117 个 LED）</b> 与波形模拟 ·
+      <b>点击任意虚拟键盘上的按键，就从那个键重新触发</b>（白色描边是当前触发键）。
+    </p>
+  </header>
+
+  <div class="controls">
+    <span class="ctl-label">颜色</span>
+    <div class="seg" id="colorMode">
+      <button type="button" data-mode="default" class="active">各效果默认色</button>
+      <button type="button" data-mode="custom">统一自定义色</button>
+    </div>
+    <div class="swatches" id="swatches"></div>
+    <input type="color" id="colorPicker" value="#FF3399" title="选择自定义颜色">
+    <div class="ctl-right">
+      <span class="color-label">当前：<b id="colorLabel">各效果默认色</b></span>
+      <button type="button" class="btn" id="pauseBtn">暂停动画</button>
+    </div>
+  </div>
+
+  <main id="grid"></main>
+
+  <footer>
+    <b>说明：</b>预览为近似模拟，环速按已观察到的 <code>CustomLinearWave</code> 行为校准（<code>length=120 / freq=0.166667 ≈ 24 格/秒</code>，约 2.15 秒离开键盘），
+    真机观感以实际键盘为准。桌面版 Aura FX Lab 已内置这 8 个特效、物理键帽预览与取色器；本页只用于在线交互体验。
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+/* ============ 真实键位布局（来自 Aura Creator 设备定义 WDL_G815LW.csv） ============ */
+const LAYOUT = [{"k":0,"x":0,"y":0,"name":""},{"k":1,"x":1,"y":0,"name":""},{"k":49,"x":49,"y":0,"name":""},{"k":50,"x":50,"y":0,"name":""},{"k":51,"x":0,"y":1,"name":""},{"k":101,"x":50,"y":1,"name":""},{"k":109,"x":7,"y":2,"name":""},{"k":112,"x":10,"y":2,"name":""},{"k":115,"x":13,"y":2,"name":""},{"k":118,"x":16,"y":2,"name":""},{"k":122,"x":20,"y":2,"name":""},{"k":155,"x":2,"y":3,"name":"Escape"},{"k":160,"x":7,"y":3,"name":"F1"},{"k":163,"x":10,"y":3,"name":"F2"},{"k":166,"x":13,"y":3,"name":"F3"},{"k":170,"x":17,"y":3,"name":"F4"},{"k":174,"x":21,"y":3,"name":"F5"},{"k":177,"x":24,"y":3,"name":"F6"},{"k":180,"x":27,"y":3,"name":"F7"},{"k":183,"x":30,"y":3,"name":"F8"},{"k":188,"x":35,"y":3,"name":"F9"},{"k":191,"x":38,"y":3,"name":"F10"},{"k":194,"x":41,"y":3,"name":"F11"},{"k":196,"x":43,"y":3,"name":"F12"},{"k":198,"x":45,"y":3,"name":"Delete"},{"k":199,"x":46,"y":3,"name":"Pause"},{"k":200,"x":47,"y":3,"name":"Snapshot"},{"k":201,"x":48,"y":3,"name":"Home"},{"k":206,"x":2,"y":4,"name":"VK_OEM_3"},{"k":208,"x":4,"y":4,"name":"Number1"},{"k":211,"x":7,"y":4,"name":"Number2"},{"k":214,"x":10,"y":4,"name":"Number3"},{"k":217,"x":13,"y":4,"name":"Number4"},{"k":220,"x":16,"y":4,"name":"Number5"},{"k":224,"x":20,"y":4,"name":"Number6"},{"k":227,"x":23,"y":4,"name":"Number7"},{"k":230,"x":26,"y":4,"name":"Number8"},{"k":233,"x":29,"y":4,"name":"Number9"},{"k":236,"x":32,"y":4,"name":"Number0"},{"k":239,"x":35,"y":4,"name":"VK_OEM_MINUS"},{"k":243,"x":39,"y":4,"name":"VK_OEM_PLUS"},{"k":246,"x":42,"y":4,"name":"Back"},{"k":249,"x":45,"y":4,"name":"NumberKeyLock"},{"k":250,"x":46,"y":4,"name":"Divide"},{"k":251,"x":47,"y":4,"name":"Multiply"},{"k":252,"x":48,"y":4,"name":"Subtract"},{"k":257,"x":2,"y":5,"name":"Tab"},{"k":260,"x":5,"y":5,"name":"Q"},{"k":263,"x":8,"y":5,"name":"W"},{"k":267,"x":12,"y":5,"name":"E"},{"k":270,"x":15,"y":5,"name":"R"},{"k":273,"x":18,"y":5,"name":"T"},{"k":276,"x":21,"y":5,"name":"Y"},{"k":279,"x":24,"y":5,"name":"U"},{"k":282,"x":27,"y":5,"name":"I"},{"k":286,"x":31,"y":5,"name":"O"},{"k":289,"x":34,"y":5,"name":"P"},{"k":292,"x":37,"y":5,"name":"VK_OEM_4"},{"k":295,"x":40,"y":5,"name":"VK_OEM_6"},{"k":298,"x":43,"y":5,"name":"VK_OEM_5"},{"k":300,"x":45,"y":5,"name":"NumberPad7"},{"k":301,"x":46,"y":5,"name":"NumberPad8"},{"k":302,"x":47,"y":5,"name":"NumberPad9"},{"k":354,"x":48,"y":6,"name":"Add"},{"k":360,"x":3,"y":7,"name":"CapitalLock"},{"k":363,"x":6,"y":7,"name":"A"},{"k":366,"x":9,"y":7,"name":"S"},{"k":369,"x":12,"y":7,"name":"D"},{"k":373,"x":16,"y":7,"name":"F"},{"k":376,"x":19,"y":7,"name":"G"},{"k":379,"x":22,"y":7,"name":"H"},{"k":382,"x":25,"y":7,"name":"J"},{"k":385,"x":28,"y":7,"name":"K"},{"k":388,"x":31,"y":7,"name":"L"},{"k":392,"x":35,"y":7,"name":"VK_OEM_1"},{"k":395,"x":38,"y":7,"name":"VK_OEM_7"},{"k":399,"x":42,"y":7,"name":"Enter"},{"k":402,"x":45,"y":7,"name":"NumberPad4"},{"k":403,"x":46,"y":7,"name":"NumberPad5"},{"k":404,"x":47,"y":7,"name":"NumberPad6"},{"k":411,"x":3,"y":8,"name":"LeftShift"},{"k":416,"x":8,"y":8,"name":"Z"},{"k":419,"x":11,"y":8,"name":"X"},{"k":422,"x":14,"y":8,"name":"C"},{"k":425,"x":17,"y":8,"name":"V"},{"k":428,"x":20,"y":8,"name":"B"},{"k":431,"x":23,"y":8,"name":"N"},{"k":435,"x":27,"y":8,"name":"M"},{"k":438,"x":30,"y":8,"name":"VK_OEM_COMMA"},{"k":441,"x":33,"y":8,"name":"VK_OEM_PERIOD"},{"k":444,"x":36,"y":8,"name":"VK_OEM_2"},{"k":448,"x":40,"y":8,"name":"RightShift"},{"k":451,"x":43,"y":8,"name":"Up"},{"k":453,"x":45,"y":8,"name":"NumberPad1"},{"k":454,"x":46,"y":8,"name":"NumberPad2"},{"k":455,"x":47,"y":8,"name":"NumberPad3"},{"k":507,"x":48,"y":9,"name":"Enter"},{"k":512,"x":2,"y":10,"name":"LeftControl"},{"k":514,"x":4,"y":10,"name":""},{"k":518,"x":8,"y":10,"name":"LeftWindows"},{"k":521,"x":11,"y":10,"name":"LeftMenu"},{"k":530,"x":20,"y":10,"name":"Space"},{"k":540,"x":30,"y":10,"name":"RightMenu"},{"k":543,"x":33,"y":10,"name":"Snapshot"},{"k":546,"x":36,"y":10,"name":"RightControl"},{"k":551,"x":41,"y":10,"name":"Left"},{"k":553,"x":43,"y":10,"name":"Down"},{"k":554,"x":44,"y":10,"name":"Right"},{"k":556,"x":46,"y":10,"name":"NumberPad0"},{"k":557,"x":47,"y":10,"name":"Delete"},{"k":570,"x":9,"y":11,"name":""},{"k":612,"x":0,"y":12,"name":""},{"k":662,"x":50,"y":12,"name":""},{"k":663,"x":0,"y":13,"name":""},{"k":664,"x":1,"y":13,"name":""},{"k":712,"x":49,"y":13,"name":""},{"k":713,"x":50,"y":13,"name":""}];
+
+/* ============ 8 个按键特效定义 ============ */
+const EFFECTS = [
+  {
+    id: "pure-ripple", zh: "纯白涟漪", en: "Pure Ripple", color: "#FFFFFF",
+    desc: "经典单环：从按下的键位扩散出一圈干净的光，到键盘边缘自然淡出、不反弹。",
+    meta: "单环 · 约 24 格/秒 · 3.0 秒",
+    length: 120, freq: 0.166667, durationMs: 3000,
+    peaks: [{ c: 0, w: 0.025, a: 1 }]
+  },
+  {
+    id: "echo-sonar", zh: "回声声呐", en: "Echo Sonar", color: "#66CCFF",
+    desc: "按一下从键位连续荡出三圈声呐波，一圈接一圈向外扩散。",
+    meta: "3 连发 · 每 2.94 秒一圈 · 6.4 秒",
+    length: 120, freq: 0.34, durationMs: 6400,
+    peaks: [{ c: 0, w: 0.016, a: 1 }]
+  },
+  {
+    id: "heartbeat", zh: "心跳脉冲", en: "Heartbeat", color: "#FF3399",
+    desc: "“咚-哒”两圈紧跟着扩散，第二圈稍弱，像一次心跳。",
+    meta: "双峰 · 尾环滞后约 8 格 · 2.3 秒",
+    length: 110, freq: 0.19, durationMs: 2300,
+    peaks: [{ c: 0, w: 0.018, a: 1 }, { c: 0.93, w: 0.024, a: 0.72 }]
+  },
+  {
+    id: "raindrop", zh: "静水滴", en: "Raindrop", color: "#7FD8FF",
+    desc: "又宽又慢的淡蓝涟漪，像一滴水落进平静的水面。",
+    meta: "宽环 · 约 16 格/秒 · 4.2 秒",
+    length: 110, freq: 0.12, durationMs: 4200,
+    peaks: [{ c: 0, w: 0.060, a: 0.9 }]
+  },
+  {
+    id: "comet-tail", zh: "流星拖尾", en: "Comet Tail", color: "#FFC24A",
+    desc: "前面一道亮金色细环，身后拖着一条渐渐消散的尾迹。",
+    meta: "主环 + 柔尾 · 拖尾约 10 格 · 3.6 秒",
+    length: 120, freq: 0.18, durationMs: 3600,
+    peaks: [{ c: 0, w: 0.012, a: 1 }, { c: 0.92, w: 0.050, a: 0.45 }]
+  },
+  {
+    id: "key-spark", zh: "按键火星", en: "Key Spark", color: "#FF7A00",
+    desc: "不横扫键盘，只在按下的键位附近闪出一团暖橙色火星，适合打字反馈。",
+    meta: "局部光团 · 约 9 格范围 · 0.8 秒",
+    length: 22, freq: 0.5, durationMs: 800,
+    peaks: [{ c: 0, w: 0.08, a: 1 }]
+  },
+  {
+    id: "soft-halo", zh: "柔光护盾", en: "Soft Halo", color: "#51FFB0",
+    desc: "从按键周围晕开一小圈薄荷色柔光，轻柔安静。",
+    meta: "局部柔光 · 约 23 格范围 · 1.4 秒",
+    length: 45, freq: 0.3, durationMs: 1400,
+    peaks: [{ c: 0, w: 0.12, a: 0.8 }]
+  },
+  {
+    id: "pulsar", zh: "脉冲星", en: "Pulsar", color: "#7DF9FF",
+    desc: "一道亮窄环领跑，身后跟着两道渐弱的尾环，像脉冲星扫过。",
+    meta: "三重环 · 6 / 13 格拖尾 · 3.6 秒",
+    length: 120, freq: 0.16, durationMs: 3600,
+    peaks: [{ c: 0, w: 0.012, a: 1 }, { c: 0.95, w: 0.02, a: 0.45 }, { c: 0.89, w: 0.03, a: 0.25 }]
+  }
+];
+
+const SWATCHES = ["#FFFFFF", "#FF3399", "#FF3366", "#FF7A00", "#FFC24A", "#51FFB0", "#7DF9FF", "#00E5FF", "#66CCFF", "#B366FF"];
+const PAUSE_SEC = 0.9;
+const K_CAL = 1.2;            // calibration: length*freq*K = observed grid/s (120*0.166667*1.2 = 24)
+const U = 10;                 // logical pixels per grid unit
+const W = 52 * U;             // canvas logical width
+const H = 15 * U;             // canvas logical height
+
+/* ============ helpers ============ */
+const clamp01 = v => v < 0 ? 0 : (v > 1 ? 1 : v);
+function hexToRgb(hex) {
+  const h = hex.replace("#", "");
+  return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
+}
+function keyRect(l) {
+  const w = 8.2, h = 8.0, r = 2.0;
+  return { x: (l.x + 0.5) * U - w / 2, y: (l.y + 0.5) * U - h / 2, w, h, r };
+}
+function displayKeyName(name) {
+  if (!name) return "边缘灯";
+  const map = { "VK_OEM_3": "`~", "VK_OEM_MINUS": "-_", "VK_OEM_PLUS": "=+", "VK_OEM_4": "[{", "VK_OEM_6": "]}", "VK_OEM_5": "\\|",
+                "VK_OEM_1": ";:", "VK_OEM_7": "'\"", "VK_OEM_COMMA": ",<", "VK_OEM_PERIOD": ".>", "VK_OEM_2": "/?" };
+  if (map[name]) return map[name];
+  return name.replace(/^Number/, "");
+}
+
+/* ============ waveform math ============ */
+function waveAt(eff, phase) {
+  const p = phase - Math.floor(phase);
+  let sum = 0;
+  for (const pk of eff.peaks) {
+    let d = p - pk.c;
+    d -= Math.round(d);          // wrap to [-0.5, 0.5]
+    let s;
+    if (d >= 0) { if (d > pk.w) continue; s = d / pk.w; }
+    else { if (-d > pk.w) continue; s = -d / pk.w; }
+    const co = Math.cos(Math.PI * 0.5 * s);
+    sum += pk.a * co * co;
+  }
+  return sum > 1 ? 1 : sum;
+}
+function alphaAt(eff, t, dist) {
+  const dur = eff.durationMs / 1000;
+  if (t < 0 || t > dur) return 0;
+  const period = 1 / eff.freq;
+  const speed = K_CAL * eff.length * eff.freq;   // grid units per second
+  let best = 0;
+  const kmax = Math.min(8, Math.floor(t / period + 1e-9));
+  for (let k = 0; k <= kmax; k++) {
+    const tau = t - k * period;
+    const R = speed * tau;
+    const v = waveAt(eff, (dist - R) / eff.length);
+    if (v > best) best = v;
+  }
+  return best;
+}
+
+/* ============ panels ============ */
+const BY_NAME = {};
+for (const l of LAYOUT) { if (l.name) BY_NAME[l.name] = l; }
+const DEMO_KEYS = ["G", "H", "F", "J", "T", "Y", "B", "N", "D", "K"].map(n => BY_NAME[n]).filter(Boolean);
+
+const state = { mode: "default", customColor: "#FF3399", paused: false, pauseStart: 0 };
+function panelColor(p) { return state.mode === "default" ? p.eff.color : state.customColor; }
+
+const grid = document.getElementById("grid");
+const panels = [];
+const epoch = performance.now() / 1000;
+
+function buildBaseLayer() {
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const c = document.createElement("canvas");
+  c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+  const g = c.getContext("2d");
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // subtle backdrop glow
+  const bg = g.createRadialGradient(W * 0.5, H * 0.55, 20, W * 0.5, H * 0.55, W * 0.55);
+  bg.addColorStop(0, "rgba(255,255,255,0.022)");
+  bg.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // unlit keys
+  for (const l of LAYOUT) {
+    if (l.name) {
+      const r = keyRect(l);
+      g.beginPath(); g.roundRect(r.x, r.y, r.w, r.h, r.r);
+      g.fillStyle = "#181b21"; g.fill();
+      g.lineWidth = 0.6; g.strokeStyle = "rgba(255,255,255,0.055)"; g.stroke();
+    } else {
+      g.beginPath(); g.arc((l.x + 0.5) * U, (l.y + 0.5) * U, 2.1, 0, Math.PI * 2);
+      g.fillStyle = "#1c2027"; g.fill();
+    }
+  }
+  return { canvas: c, dpr };
+}
+const baseLayer = buildBaseLayer();
+
+EFFECTS.forEach((eff, idx) => {
+  const card = document.createElement("section");
+  card.className = "card";
+  card.innerHTML =
+    '<div class="head">' +
+      '<span class="num">' + String(idx + 1).padStart(2, "0") + '</span>' +
+      '<span class="zh">' + eff.zh + '</span>' +
+      '<span class="en">' + eff.en + '</span>' +
+      '<span class="dot"></span>' +
+    '</div>' +
+    '<div class="desc">' + eff.desc + '</div>' +
+    '<div class="stage"><canvas title="点击任意虚拟键，从这个键触发"></canvas></div>' +
+    '<div class="meta"><span>' + eff.meta + '</span><span class="key"></span></div>';
+  grid.appendChild(card);
+
+  const canvas = card.querySelector("canvas");
+  const dpr = baseLayer.dpr;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  const ctx = canvas.getContext("2d");
+  const panel = {
+    eff, idx, card, canvas, ctx, dpr,
+    pressed: DEMO_KEYS[idx % DEMO_KEYS.length],
+    manual: false,
+    demoIdx: idx % DEMO_KEYS.length,
+    t0: epoch - idx * 0.05,
+    cycle: 0,
+    keyLabel: card.querySelector(".key")
+  };
+  canvas.addEventListener("pointerdown", ev => {
+    ev.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const lx = (ev.clientX - rect.left) / rect.width * W;
+    const ly = (ev.clientY - rect.top) / rect.height * H;
+    let best = LAYOUT[0], bd = Infinity;
+    for (const l of LAYOUT) {
+      const dx = (l.x + 0.5) * U - lx, dy = (l.y + 0.5) * U - ly;
+      const d = dx * dx + dy * dy;
+      if (d < bd) { bd = d; best = l; }
+    }
+    panel.pressed = best;
+    panel.manual = true;
+    panel.t0 = performance.now() / 1000;
+    panel.cycle = 0;
+    updateKeyLabel(panel);
+  });
+  panels.push(panel);
+  updateKeyLabel(panel);
+});
+
+function updateKeyLabel(p) {
+  const nm = p.pressed.name ? displayKeyName(p.pressed.name) : "边缘灯";
+  p.keyLabel.textContent = "触发键：" + nm;
+}
+
+function drawPanel(p, t) {
+  const ctx = p.ctx, dpr = p.dpr, eff = p.eff;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, p.canvas.width, p.canvas.height);
+  ctx.drawImage(baseLayer.canvas, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const col = hexToRgb(panelColor(p));
+  const px = p.pressed.x, py = p.pressed.y;
+
+  for (const l of LAYOUT) {
+    const dist = Math.hypot(l.x - px, l.y - py);
+    const a = alphaAt(eff, t, dist);
+    if (a <= 0.025) continue;
+    const isKey = !!l.name;
+    const R = Math.round(col.r * a), G = Math.round(col.g * a), B = Math.round(col.b * a);
+    ctx.save();
+    if (a > 0.12) {
+      ctx.shadowColor = "rgba(" + col.r + "," + col.g + "," + col.b + "," + Math.min(0.85, a * 0.9).toFixed(3) + ")";
+      ctx.shadowBlur = isKey ? 9 * a + 2 : 6 * a + 1;
+    }
+    ctx.fillStyle = "rgb(" + R + "," + G + "," + B + ")";
+    if (isKey) {
+      const r = keyRect(l);
+      ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, r.r); ctx.fill();
+    } else {
+      ctx.beginPath(); ctx.arc((l.x + 0.5) * U, (l.y + 0.5) * U, 2.3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // pressed-key marker
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,255,255,0.72)";
+  ctx.lineWidth = 1.1;
+  if (p.pressed.name) {
+    const r = keyRect(p.pressed);
+    ctx.beginPath(); ctx.roundRect(r.x - 0.7, r.y - 0.7, r.w + 1.4, r.h + 1.4, r.r + 0.6); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc((p.pressed.x + 0.5) * U, (p.pressed.y + 0.5) * U, 4.4, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ============ animation loop ============ */
+let lastFrameMs = 0;
+function frame(nowMs) {
+  requestAnimationFrame(frame);
+  if (state.paused) return;
+  if (nowMs - lastFrameMs < 28) return;   // ~30 fps
+  lastFrameMs = nowMs;
+  const now = nowMs / 1000;
+  for (const p of panels) {
+    const dur = p.eff.durationMs / 1000;
+    const cycLen = dur + PAUSE_SEC;
+    const elapsed = now - p.t0;
+    const cyc = Math.floor(elapsed / cycLen);
+    if (cyc > p.cycle) {
+      p.cycle = cyc;
+      if (!p.manual) {
+        p.demoIdx = (p.demoIdx + 1) % DEMO_KEYS.length;
+        p.pressed = DEMO_KEYS[p.demoIdx];
+        updateKeyLabel(p);
+      }
+    }
+    const t = elapsed - cyc * cycLen;
+    drawPanel(p, t <= dur ? t : dur + 1);
+  }
+}
+requestAnimationFrame(frame);
+
+/* ============ color controls ============ */
+const swWrap = document.getElementById("swatches");
+const colorPicker = document.getElementById("colorPicker");
+const colorLabel = document.getElementById("colorLabel");
+const colorMode = document.getElementById("colorMode");
+const pauseBtn = document.getElementById("pauseBtn");
+
+SWATCHES.forEach(hex => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "sw"; b.style.background = hex; b.dataset.hex = hex; b.title = hex;
+  b.addEventListener("click", () => {
+    state.customColor = hex;
+    colorPicker.value = hex;
+    setMode("custom");
+  });
+  swWrap.appendChild(b);
+});
+
+function refreshColorUi() {
+  document.querySelectorAll("#colorMode button").forEach(b => b.classList.toggle("active", b.dataset.mode === state.mode));
+  document.querySelectorAll(".sw").forEach(s => s.classList.toggle("active", state.mode === "custom" && s.dataset.hex.toUpperCase() === state.customColor.toUpperCase()));
+  if (state.mode === "default") {
+    colorLabel.textContent = "各效果默认色";
+  } else {
+    colorLabel.textContent = "统一 " + state.customColor.toUpperCase();
+  }
+  for (const p of panels) p.card.querySelector(".dot").style.color = panelColor(p);
+}
+function setMode(m) {
+  state.mode = m;
+  refreshColorUi();
+}
+colorMode.addEventListener("click", ev => {
+  const btn = ev.target.closest("button[data-mode]");
+  if (btn) setMode(btn.dataset.mode);
+});
+colorPicker.addEventListener("input", () => {
+  state.customColor = colorPicker.value.toUpperCase();
+  setMode("custom");
+});
+pauseBtn.addEventListener("click", () => {
+  if (!state.paused) {
+    state.paused = true;
+    state.pauseStart = performance.now() / 1000;
+    pauseBtn.textContent = "继续动画";
+  } else {
+    const now = performance.now() / 1000;
+    const delta = now - state.pauseStart;
+    for (const p of panels) p.t0 += delta;
+    state.paused = false;
+    lastFrameMs = 0;
+    pauseBtn.textContent = "暂停动画";
+  }
+});
+refreshColorUi();
+</script>
+</body>
+</html>

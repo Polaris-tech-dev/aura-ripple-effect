@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>心跳节奏 · Heartbeat — Aura FX Lab 预览站</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; --bg:#101217; --panel:#1b1f27; --line:#2b313d; --muted:#98a3b3; --dim:#6e7889; --accent:#6cc8ff; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body { background: radial-gradient(1100px 520px at 10% -10%, #1a2740 0%, rgba(26,39,64,0) 62%), radial-gradient(900px 480px at 95% 0%, #2a1b3a 0%, rgba(42,27,58,0) 60%), var(--bg); color:#eef1f6; font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif; min-height:100vh; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 20px 22px 30px; }
+  h1 { margin:0 0 6px; font-size:22px; font-weight:650; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .badge { font-size:11px; font-weight:600; letter-spacing:.4px; color:#bfe6ff; background:rgba(108,200,255,.12); border:1px solid rgba(108,200,255,.35); border-radius:999px; padding:3px 10px; }
+  .sub { margin:0; color:var(--muted); font-size:13px; line-height:1.65; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; background:rgba(28,31,38,.85); border:1px solid var(--line); border-radius:14px; padding:10px 14px; margin:14px 0 16px; }
+  .ctl-label { font-size:12px; color:var(--dim); }
+  .swatches { display:flex; gap:7px; align-items:center; }
+  .sw { width:24px; height:24px; border-radius:50%; border:2px solid rgba(255,255,255,.16); cursor:pointer; padding:0; }
+  .sw.active { border-color:#fff; box-shadow:0 0 0 2px rgba(255,255,255,.18); }
+  input[type=color] { width:40px; height:30px; border:0; background:transparent; padding:0; cursor:pointer; }
+  .hex { font-variant-numeric:tabular-nums; color:#dfe7f2; font-size:13px; }
+  .pill { font-size:12px; color:var(--muted); background:#141820; border:1px solid var(--line); border-radius:9px; padding:5px 10px; }
+  .pill b { color:#e8eef7; }
+  .stage { background:#0b0d11; border:1px solid #222733; border-radius:16px; padding:12px; }
+  canvas { width:100%; height:auto; display:block; border-radius:10px; }
+  .grid { display:grid; grid-template-columns: 1.4fr 1fr; gap:16px; margin-top:16px; }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:linear-gradient(180deg,#1f232c,#191c23); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .card h2 { margin:0 0 8px; font-size:14px; font-weight:650; }
+  .row { display:flex; gap:10px; align-items:flex-start; font-size:12.5px; color:var(--muted); line-height:1.65; margin:6px 0; }
+  .dot { width:10px; height:10px; border-radius:3px; flex:none; margin-top:4px; border:1px solid rgba(255,255,255,.25); }
+  .row b { color:#e6edf6; font-weight:600; }
+  footer { margin-top:14px; color:var(--dim); font-size:12px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div style="position:relative;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 22px;background:#0d1119;border-bottom:1px solid #222a38;font:13px 'Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif;color:#9fb3c8">
+  <a href="index.html" style="color:#6cc8ff;text-decoration:none;font-weight:600">← 预览站首页</a>
+  <span style="opacity:.35">/</span>
+  <span style="color:#d7e3f2">心跳节奏 · Heartbeat</span>
+  <span style="margin-left:auto;display:flex;gap:14px;flex-wrap:wrap">
+    <a href="effects.html" style="color:#9fb3c8;text-decoration:none">按键特效</a>
+    <a href="heartbeat.html" style="color:#9fb3c8;text-decoration:none">心跳节奏</a>
+    <a href="aurora.html" style="color:#9fb3c8;text-decoration:none">极光之息</a>
+    <a href="https://github.com/Polaris-tech-dev/aura-ripple-effect" style="color:#9fb3c8;text-decoration:none">GitHub ↗</a>
+  </span>
+</div>
+
+<div class="wrap">
+  <h1>心跳节奏 · Heartbeat <span class="badge">交互预览 · My Presets</span></h1>
+  <p class="sub">基于你的 <b>love</b> 工程整合的预设预览：<b>爱心</b>和<b>流星</b>都可以分别快捷改色；<b>流星层放在爱心上方，会贯穿爱心而不是被挡住</b>；<b>底部边缘光环 + 顶部 5 个辅助灯</b>跟随爱心变成同色、更浅一点；<b>键盘最外圈（含 F 区和小键盘）</b>常亮白光，爱心区域优先，不会被最底下一排白光覆盖。</p>
+  <div class="controls">
+    <span class="ctl-label">爱心颜色</span>
+    <input id="heartColor" type="color" value="#ff00ca">
+    <span id="hexLabel" class="hex">#FF00CA</span>
+    <div class="swatches" id="swatchesHeart"></div>
+    <span class="ctl-label">流星颜色</span>
+    <input id="cometColor" type="color" value="#ffffff">
+    <span id="cometHexLabel" class="hex">#FFFFFF</span>
+    <div class="swatches" id="swatchesComet"></div>
+    <span class="pill">边缘光环 + 顶部 5 灯：<b id="edgeHex">#FF78E3</b></span>
+    <span class="pill">键盘外圈：<b>常亮白光</b></span>
+    <span class="pill">鼠标 2 区：<b>保持 #FF68FF</b></span>
+  </div>
+  <div class="stage"><canvas id="cv" width="1280" height="470"></canvas></div>
+  <div class="grid">
+    <div class="card">
+      <h2>图层说明（键盘侧）</h2>
+      <div class="row"><span class="dot" id="dHeart"></span><div><b>爱心 · Strobing4（21 键，闪烁）</b>：用「爱心颜色」改色，闪烁频率 1.2 Hz；最底下一排的 RightMenu / Snapshot 两键属于爱心，不显示白光。</div></div>
+      <div class="row"><span class="dot" id="dEdge"></span><div><b>底部边缘光环 · Static0（12 灯）+ 顶部 5 个辅助灯 · Static2（5 灯）</b>：与爱心同色相、同饱和度，亮度提高 0.235，两处同步（原 #FF00CA → <span id="edgeHex2">#FF78E3</span>）。</div></div>
+      <div class="row"><span class="dot" style="background:#fff"></span><div><b>键盘最外圈 · 新增 Static3（34 键）</b>：含 F 区和小键盘的最外圈，但去掉爱心最底两键 RightMenu / Snapshot；一直常亮白光，爱心不亮时那两键保持全黑，不会透出白光。</div></div>
+      <div class="row"><span class="dot" id="dComet"></span><div><b>流星层 · Comet3（22 键，位于爱心之上）</b>：用「流星颜色」独立改色（默认白色），流星扫过时会贯穿爱心（重叠键显示流星），预览里按 3 秒周期近似模拟。</div></div>
+    </div>
+    <div class="card">
+      <h2>当前状态</h2>
+      <div class="row"><div>中文名：<b>心跳节奏</b>　英文名：<b>Heartbeat</b><br>软件界面：支持中文 / English 双语切换<br>已加入 Aura FX Lab 的「我的预设」，爱心和流星可分别改色，一键应用。</div></div>
+      <div class="row"><div>提示：上面两个取色器可以实时试色。改爱心时，底部光环和顶部 5 灯一起变浅；改流星只影响流星层；键盘外圈始终是白色。</div></div>
+    </div>
+  </div>
+  <footer>Aura FX Lab 预览站 · 心跳节奏 / Heartbeat · 预览为近似模拟，真机观感以实际键盘为准。</footer>
+</div>
+<script>
+const DATA = {"leds": [{"k": 0, "x": 0.0, "y": 5.199999999999999, "w": 1.74, "h": 1.66, "name": "", "gx": 0.0, "gy": 0.0, "label": ""}, {"k": 1, "x": 0.6, "y": 5.199999999999999, "w": 1.74, "h": 1.66, "name": "", "gx": 1.0, "gy": 0.0, "label": ""}, {"k": 49, "x": 39.4, "y": 5.199999999999999, "w": 1.5, "h": 1.66, "name": "", "gx": 49.0, "gy": 0.0, "label": ""}, {"k": 50, "x": 40.0, "y": 5.199999999999999, "w": 1.5, "h": 1.66, "name": "", "gx": 50.0, "gy": 0.0, "label": ""}, {"k": 51, "x": 0.0, "y": 5.199999999999999, "w": 1.74, "h": 1.66, "name": "", "gx": 0.0, "gy": 1.0, "label": ""}, {"k": 101, "x": 40.0, "y": 5.199999999999999, "w": 1.5, "h": 1.66, "name": "", "gx": 50.0, "gy": 1.0, "label": ""}, {"k": 109, "x": 7.4, "y": 6.0, "w": 1.74, "h": 1.66, "name": "", "gx": 7.0, "gy": 2.0, "label": ""}, {"k": 112, "x": 9.3, "y": 6.0, "w": 1.74, "h": 1.66, "name": "", "gx": 10.0, "gy": 2.0, "label": ""}, {"k": 115, "x": 11.2, "y": 6.0, "w": 1.74, "h": 1.66, "name": "", "gx": 13.0, "gy": 2.0, "label": ""}, {"k": 118, "x": 13.1, "y": 6.0, "w": 1.74, "h": 1.66, "name": "", "gx": 16.0, "gy": 2.0, "label": ""}, {"k": 122, "x": 15.0, "y": 6.0, "w": 1.74, "h": 1.66, "name": "", "gx": 20.0, "gy": 2.0, "label": ""}, {"k": 155, "x": 3.6, "y": 7.8, "w": 1.74, "h": 1.66, "name": "Escape", "gx": 2.0, "gy": 3.0, "label": "Esc"}, {"k": 160, "x": 7.4, "y": 7.8, "w": 1.74, "h": 1.66, "name": "F1", "gx": 7.0, "gy": 3.0, "label": "F1"}, {"k": 163, "x": 9.3, "y": 7.8, "w": 1.74, "h": 1.66, "name": "F2", "gx": 10.0, "gy": 3.0, "label": "F2"}, {"k": 166, "x": 11.3, "y": 7.8, "w": 1.74, "h": 1.66, "name": "F3", "gx": 13.0, "gy": 3.0, "label": "F3"}, {"k": 170, "x": 13.3, "y": 7.8, "w": 1.74, "h": 1.66, "name": "F4", "gx": 17.0, "gy": 3.0, "label": "F4"}, {"k": 174, "x": 15.7, "y": 7.8, "w": 1.74, "h": 1.66, "name": "F5", "gx": 21.0, "gy": 3.0, "label": "F5"}, {"k": 177, "x": 17.6, "y": 7.8, "w": 1.74, "h": 1.66, "name": "F6", "gx": 24.0, "gy": 3.0, "label": "F6"}, {"k": 180, "x": 19.6, "y": 7.8, "w": 1.74, "h": 1.66, "name": "F7", "gx": 27.0, "gy": 3.0, "label": "F7"}, {"k": 183, "x": 21.5, "y": 7.8, "w": 1.74, "h": 1.66, "name": "F8", "gx": 30.0, "gy": 3.0, "label": "F8"}, {"k": 188, "x": 24.0, "y": 7.8, "w": 1.74, "h": 1.66, "name": "F9", "gx": 35.0, "gy": 3.0, "label": "F9"}, {"k": 191, "x": 25.9, "y": 7.8, "w": 1.74, "h": 1.66, "name": "F10", "gx": 38.0, "gy": 3.0, "label": "F10"}, {"k": 194, "x": 27.8, "y": 7.8, "w": 1.74, "h": 1.66, "name": "F11", "gx": 41.0, "gy": 3.0, "label": "F11"}, {"k": 196, "x": 29.7, "y": 7.8, "w": 1.74, "h": 1.66, "name": "F12", "gx": 43.0, "gy": 3.0, "label": "F12"}, {"k": 198, "x": 31.8, "y": 7.8, "w": 1.5, "h": 1.66, "name": "Delete", "gx": 45.0, "gy": 3.0, "label": "Del"}, {"k": 199, "x": 33.4, "y": 7.8, "w": 1.5, "h": 1.66, "name": "Pause", "gx": 46.0, "gy": 3.0, "label": "Pause"}, {"k": 200, "x": 35.0, "y": 7.8, "w": 1.5, "h": 1.66, "name": "Snapshot", "gx": 47.0, "gy": 3.0, "label": "PrtSc"}, {"k": 201, "x": 36.6, "y": 7.8, "w": 1.5, "h": 1.66, "name": "Home", "gx": 48.0, "gy": 3.0, "label": "Home"}, {"k": 206, "x": 3.6, "y": 9.4, "w": 1.74, "h": 1.66, "name": "VK_OEM_3", "gx": 2.0, "gy": 4.0, "label": "`"}, {"k": 208, "x": 5.5, "y": 9.4, "w": 1.74, "h": 1.66, "name": "Number1", "gx": 4.0, "gy": 4.0, "label": "1"}, {"k": 211, "x": 7.4, "y": 9.4, "w": 1.74, "h": 1.66, "name": "Number2", "gx": 7.0, "gy": 4.0, "label": "2"}, {"k": 214, "x": 9.3, "y": 9.4, "w": 1.74, "h": 1.66, "name": "Number3", "gx": 10.0, "gy": 4.0, "label": "3"}, {"k": 217, "x": 11.2, "y": 9.4, "w": 1.74, "h": 1.66, "name": "Number4", "gx": 13.0, "gy": 4.0, "label": "4"}, {"k": 220, "x": 13.1, "y": 9.4, "w": 1.74, "h": 1.66, "name": "Number5", "gx": 16.0, "gy": 4.0, "label": "5"}, {"k": 224, "x": 15.0, "y": 9.4, "w": 1.74, "h": 1.66, "name": "Number6", "gx": 20.0, "gy": 4.0, "label": "6"}, {"k": 227, "x": 16.9, "y": 9.4, "w": 1.74, "h": 1.66, "name": "Number7", "gx": 23.0, "gy": 4.0, "label": "7"}, {"k": 230, "x": 18.8, "y": 9.4, "w": 1.74, "h": 1.66, "name": "Number8", "gx": 26.0, "gy": 4.0, "label": "8"}, {"k": 233, "x": 20.7, "y": 9.4, "w": 1.74, "h": 1.66, "name": "Number9", "gx": 29.0, "gy": 4.0, "label": "9"}, {"k": 236, "x": 22.6, "y": 9.4, "w": 1.74, "h": 1.66, "name": "Number0", "gx": 32.0, "gy": 4.0, "label": "0"}, {"k": 239, "x": 24.5, "y": 9.4, "w": 1.74, "h": 1.66, "name": "VK_OEM_MINUS", "gx": 35.0, "gy": 4.0, "label": "-"}, {"k": 243, "x": 26.4, "y": 9.4, "w": 1.74, "h": 1.66, "name": "VK_OEM_PLUS", "gx": 39.0, "gy": 4.0, "label": "="}, {"k": 246, "x": 29.0, "y": 9.4, "w": 3.5, "h": 1.66, "name": "Back", "gx": 42.0, "gy": 4.0, "label": "Backspace"}, {"k": 249, "x": 31.8, "y": 9.4, "w": 1.45, "h": 1.58, "name": "NumberKeyLock", "gx": 45.0, "gy": 4.0, "label": "NumLk"}, {"k": 250, "x": 33.4, "y": 9.4, "w": 1.45, "h": 1.58, "name": "Divide", "gx": 46.0, "gy": 4.0, "label": "Divide"}, {"k": 251, "x": 35.0, "y": 9.4, "w": 1.45, "h": 1.58, "name": "Multiply", "gx": 47.0, "gy": 4.0, "label": "Multiply"}, {"k": 252, "x": 36.6, "y": 9.4, "w": 1.45, "h": 1.58, "name": "Subtract", "gx": 48.0, "gy": 4.0, "label": "Subtract"}, {"k": 257, "x": 4.0, "y": 11.3, "w": 2.6, "h": 1.66, "name": "Tab", "gx": 2.0, "gy": 5.0, "label": "Tab"}, {"k": 260, "x": 6.4, "y": 11.3, "w": 1.74, "h": 1.66, "name": "Q", "gx": 5.0, "gy": 5.0, "label": "Q"}, {"k": 263, "x": 8.3, "y": 11.3, "w": 1.74, "h": 1.66, "name": "W", "gx": 8.0, "gy": 5.0, "label": "W"}, {"k": 267, "x": 10.2, "y": 11.3, "w": 1.74, "h": 1.66, "name": "E", "gx": 12.0, "gy": 5.0, "label": "E"}, {"k": 270, "x": 12.1, "y": 11.3, "w": 1.74, "h": 1.66, "name": "R", "gx": 15.0, "gy": 5.0, "label": "R"}, {"k": 273, "x": 14.0, "y": 11.3, "w": 1.74, "h": 1.66, "name": "T", "gx": 18.0, "gy": 5.0, "label": "T"}, {"k": 276, "x": 15.9, "y": 11.3, "w": 1.74, "h": 1.66, "name": "Y", "gx": 21.0, "gy": 5.0, "label": "Y"}, {"k": 279, "x": 17.8, "y": 11.3, "w": 1.74, "h": 1.66, "name": "U", "gx": 24.0, "gy": 5.0, "label": "U"}, {"k": 282, "x": 19.7, "y": 11.3, "w": 1.74, "h": 1.66, "name": "I", "gx": 27.0, "gy": 5.0, "label": "I"}, {"k": 286, "x": 21.6, "y": 11.3, "w": 1.74, "h": 1.66, "name": "O", "gx": 31.0, "gy": 5.0, "label": "O"}, {"k": 289, "x": 23.5, "y": 11.3, "w": 1.74, "h": 1.66, "name": "P", "gx": 34.0, "gy": 5.0, "label": "P"}, {"k": 292, "x": 25.4, "y": 11.3, "w": 1.74, "h": 1.66, "name": "VK_OEM_4", "gx": 37.0, "gy": 5.0, "label": "["}, {"k": 295, "x": 27.3, "y": 11.3, "w": 1.74, "h": 1.66, "name": "VK_OEM_6", "gx": 40.0, "gy": 5.0, "label": "]"}, {"k": 298, "x": 29.5, "y": 11.3, "w": 1.74, "h": 1.66, "name": "VK_OEM_5", "gx": 43.0, "gy": 5.0, "label": "\\"}, {"k": 300, "x": 31.8, "y": 11.3, "w": 1.45, "h": 1.58, "name": "NumberPad7", "gx": 45.0, "gy": 5.0, "label": "Num7"}, {"k": 301, "x": 33.4, "y": 11.3, "w": 1.45, "h": 1.58, "name": "NumberPad8", "gx": 46.0, "gy": 5.0, "label": "Num8"}, {"k": 302, "x": 35.0, "y": 11.3, "w": 1.45, "h": 1.58, "name": "NumberPad9", "gx": 47.0, "gy": 5.0, "label": "Num9"}, {"k": 354, "x": 36.6, "y": 12.2, "w": 1.45, "h": 3.5, "name": "Add", "gx": 48.0, "gy": 6.0, "label": "Add"}, {"k": 360, "x": 4.3, "y": 13.1, "w": 3.0, "h": 1.66, "name": "CapitalLock", "gx": 3.0, "gy": 7.0, "label": "Caps"}, {"k": 363, "x": 6.9, "y": 13.1, "w": 1.74, "h": 1.66, "name": "A", "gx": 6.0, "gy": 7.0, "label": "A"}, {"k": 366, "x": 8.8, "y": 13.1, "w": 1.74, "h": 1.66, "name": "S", "gx": 9.0, "gy": 7.0, "label": "S"}, {"k": 369, "x": 10.7, "y": 13.1, "w": 1.74, "h": 1.66, "name": "D", "gx": 12.0, "gy": 7.0, "label": "D"}, {"k": 373, "x": 12.6, "y": 13.1, "w": 1.74, "h": 1.66, "name": "F", "gx": 16.0, "gy": 7.0, "label": "F"}, {"k": 376, "x": 14.5, "y": 13.1, "w": 1.74, "h": 1.66, "name": "G", "gx": 19.0, "gy": 7.0, "label": "G"}, {"k": 379, "x": 16.4, "y": 13.1, "w": 1.74, "h": 1.66, "name": "H", "gx": 22.0, "gy": 7.0, "label": "H"}, {"k": 382, "x": 18.3, "y": 13.1, "w": 1.74, "h": 1.66, "name": "J", "gx": 25.0, "gy": 7.0, "label": "J"}, {"k": 385, "x": 20.2, "y": 13.1, "w": 1.74, "h": 1.66, "name": "K", "gx": 28.0, "gy": 7.0, "label": "K"}, {"k": 388, "x": 22.1, "y": 13.1, "w": 1.74, "h": 1.66, "name": "L", "gx": 31.0, "gy": 7.0, "label": "L"}, {"k": 392, "x": 24.0, "y": 13.1, "w": 1.74, "h": 1.66, "name": "VK_OEM_1", "gx": 35.0, "gy": 7.0, "label": ";"}, {"k": 395, "x": 25.9, "y": 13.1, "w": 1.74, "h": 1.66, "name": "VK_OEM_7", "gx": 38.0, "gy": 7.0, "label": "'"}, {"k": 399, "x": 28.9, "y": 13.1, "w": 4.0, "h": 1.66, "name": "Enter", "gx": 42.0, "gy": 7.0, "label": "Enter"}, {"k": 402, "x": 31.8, "y": 13.1, "w": 1.45, "h": 1.58, "name": "NumberPad4", "gx": 45.0, "gy": 7.0, "label": "Num4"}, {"k": 403, "x": 33.4, "y": 13.1, "w": 1.45, "h": 1.58, "name": "NumberPad5", "gx": 46.0, "gy": 7.0, "label": "Num5"}, {"k": 404, "x": 35.0, "y": 13.1, "w": 1.45, "h": 1.58, "name": "NumberPad6", "gx": 47.0, "gy": 7.0, "label": "Num6"}, {"k": 411, "x": 4.7, "y": 15.1, "w": 4.0, "h": 1.66, "name": "LeftShift", "gx": 3.0, "gy": 8.0, "label": "L-Shift"}, {"k": 416, "x": 7.8, "y": 15.1, "w": 1.74, "h": 1.66, "name": "Z", "gx": 8.0, "gy": 8.0, "label": "Z"}, {"k": 419, "x": 9.7, "y": 15.1, "w": 1.74, "h": 1.66, "name": "X", "gx": 11.0, "gy": 8.0, "label": "X"}, {"k": 422, "x": 11.6, "y": 15.1, "w": 1.74, "h": 1.66, "name": "C", "gx": 14.0, "gy": 8.0, "label": "C"}, {"k": 425, "x": 13.5, "y": 15.1, "w": 1.74, "h": 1.66, "name": "V", "gx": 17.0, "gy": 8.0, "label": "V"}, {"k": 428, "x": 15.4, "y": 15.1, "w": 1.74, "h": 1.66, "name": "B", "gx": 20.0, "gy": 8.0, "label": "B"}, {"k": 431, "x": 17.3, "y": 15.1, "w": 1.74, "h": 1.66, "name": "N", "gx": 23.0, "gy": 8.0, "label": "N"}, {"k": 435, "x": 19.2, "y": 15.1, "w": 1.74, "h": 1.66, "name": "M", "gx": 27.0, "gy": 8.0, "label": "M"}, {"k": 438, "x": 21.1, "y": 15.1, "w": 1.74, "h": 1.66, "name": "VK_OEM_COMMA", "gx": 30.0, "gy": 8.0, "label": ","}, {"k": 441, "x": 23.0, "y": 15.1, "w": 1.74, "h": 1.66, "name": "VK_OEM_PERIOD", "gx": 33.0, "gy": 8.0, "label": "."}, {"k": 444, "x": 24.9, "y": 15.1, "w": 1.74, "h": 1.66, "name": "VK_OEM_2", "gx": 36.0, "gy": 8.0, "label": "/"}, {"k": 448, "x": 27.4, "y": 15.1, "w": 3.0, "h": 1.66, "name": "RightShift", "gx": 40.0, "gy": 8.0, "label": "R-Shift"}, {"k": 451, "x": 29.8, "y": 15.1, "w": 1.74, "h": 1.66, "name": "Up", "gx": 43.0, "gy": 8.0, "label": "▲"}, {"k": 453, "x": 31.8, "y": 15.1, "w": 1.45, "h": 1.58, "name": "NumberPad1", "gx": 45.0, "gy": 8.0, "label": "Num1"}, {"k": 454, "x": 33.4, "y": 15.1, "w": 1.45, "h": 1.58, "name": "NumberPad2", "gx": 46.0, "gy": 8.0, "label": "Num2"}, {"k": 455, "x": 35.0, "y": 15.1, "w": 1.45, "h": 1.58, "name": "NumberPad3", "gx": 47.0, "gy": 8.0, "label": "Num3"}, {"k": 507, "x": 36.7, "y": 15.9, "w": 1.45, "h": 3.5, "name": "Enter", "gx": 48.0, "gy": 9.0, "label": "Enter"}, {"k": 512, "x": 3.9, "y": 16.9, "w": 2.5, "h": 1.66, "name": "LeftControl", "gx": 2.0, "gy": 10.0, "label": "L-Ctrl"}, {"k": 514, "x": 5.9, "y": 16.9, "w": 1.74, "h": 1.66, "name": "", "gx": 4.0, "gy": 10.0, "label": ""}, {"k": 518, "x": 7.8, "y": 16.9, "w": 1.74, "h": 1.66, "name": "LeftWindows", "gx": 8.0, "gy": 10.0, "label": "Win"}, {"k": 521, "x": 9.7, "y": 16.9, "w": 1.74, "h": 1.66, "name": "LeftMenu", "gx": 11.0, "gy": 10.0, "label": "Alt"}, {"k": 530, "x": 15.4, "y": 16.9, "w": 9.2, "h": 1.66, "name": "Space", "gx": 20.0, "gy": 10.0, "label": "Space"}, {"k": 540, "x": 21.2, "y": 16.9, "w": 1.74, "h": 1.66, "name": "RightMenu", "gx": 30.0, "gy": 10.0, "label": "Alt"}, {"k": 543, "x": 23.1, "y": 16.9, "w": 1.74, "h": 1.66, "name": "Snapshot", "gx": 33.0, "gy": 10.0, "label": "PrtSc"}, {"k": 546, "x": 25.0, "y": 16.9, "w": 2.6, "h": 1.66, "name": "RightControl", "gx": 36.0, "gy": 10.0, "label": "R-Ctrl"}, {"k": 551, "x": 27.9, "y": 16.9, "w": 1.74, "h": 1.66, "name": "Left", "gx": 41.0, "gy": 10.0, "label": "◀"}, {"k": 553, "x": 29.8, "y": 16.9, "w": 1.74, "h": 1.66, "name": "Down", "gx": 43.0, "gy": 10.0, "label": "▼"}, {"k": 554, "x": 31.7, "y": 16.9, "w": 1.45, "h": 1.58, "name": "Right", "gx": 44.0, "gy": 10.0, "label": "▶"}, {"k": 556, "x": 33.4, "y": 16.9, "w": 3.2, "h": 1.58, "name": "NumberPad0", "gx": 46.0, "gy": 10.0, "label": "Num0"}, {"k": 557, "x": 35.0, "y": 16.9, "w": 1.45, "h": 1.58, "name": "Delete", "gx": 47.0, "gy": 10.0, "label": "Del"}, {"k": 570, "x": 8.6, "y": 18.3, "w": 1.74, "h": 1.66, "name": "", "gx": 9.0, "gy": 11.0, "label": ""}, {"k": 612, "x": 0.0, "y": 18.25, "w": 1.74, "h": 1.66, "name": "", "gx": 0.0, "gy": 12.0, "label": ""}, {"k": 662, "x": 40.0, "y": 18.25, "w": 1.45, "h": 1.58, "name": "", "gx": 50.0, "gy": 12.0, "label": ""}, {"k": 663, "x": 0.0, "y": 18.25, "w": 1.74, "h": 1.66, "name": "", "gx": 0.0, "gy": 13.0, "label": ""}, {"k": 664, "x": 0.6, "y": 18.25, "w": 1.74, "h": 1.66, "name": "", "gx": 1.0, "gy": 13.0, "label": ""}, {"k": 712, "x": 39.4, "y": 18.25, "w": 1.45, "h": 1.58, "name": "", "gx": 49.0, "gy": 13.0, "label": ""}, {"k": 713, "x": 40.0, "y": 18.25, "w": 1.45, "h": 1.58, "name": "", "gx": 50.0, "gy": 13.0, "label": ""}], "edge": [0, 1, 49, 50, 51, 101, 612, 662, 663, 664, 712, 713], "status": [109, 112, 115, 118, 122], "ring": [155,160,163,166,170,174,177,180,183,188,191,194,196,198,199,200,201,206,252,257,354,360,411,507,512,518,521,530,546,551,553,554,556,557], "comet": [208, 217, 260, 267, 270, 276, 279, 282, 286, 289, 292, 295, 298, 300, 301, 302, 363, 366, 373, 376, 416, 425], "heart": [230, 233, 239, 243, 279, 282, 286, 289, 292, 295, 382, 385, 388, 392, 395, 435, 438, 441, 444, 540, 543], "defaultHeart": "#FF00CA", "lighterBoost": 0.235, "periodMs": 3000, "strobeFreq": 1.2, "minX": -1.0, "maxX": 41.0, "minY": 4.199999999999999, "maxY": 19.3};
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const pad = 18;
+const scale = Math.min((W - pad*2) / (DATA.maxX - DATA.minX), (H - pad*2) / (DATA.maxY - DATA.minY));
+const ox = (W - (DATA.maxX - DATA.minX) * scale) / 2;
+const oy = (H - (DATA.maxY - DATA.minY) * scale) / 2;
+const byKey = new Map(DATA.leds.map(l => [l.k, l]));
+const edgeSet = new Set(DATA.edge), statusSet = new Set(DATA.status), ringSet = new Set(DATA.ring), cometSet = new Set(DATA.comet), heartSet = new Set(DATA.heart);
+const cometKeys = DATA.comet.slice().sort((a,b) => (byKey.get(a).gx - byKey.get(b).gx) || (byKey.get(a).gy - byKey.get(b).gy));
+const cometMinX = Math.min(...cometKeys.map(k => byKey.get(k).gx));
+const cometMaxX = Math.max(...cometKeys.map(k => byKey.get(k).gx));
+const cometU = new Map(cometKeys.map(k => [k, (byKey.get(k).gx - cometMinX) / Math.max(0.001, cometMaxX - cometMinX)]));
+
+function hexToRgb(hex) {
+  const h = hex.replace('#','');
+  return [parseInt(h.slice(0,2),16), parseInt(h.slice(2,4),16), parseInt(h.slice(4,6),16)];
+}
+function rgbToHex(r,g,b) { return '#' + [r,g,b].map(v => Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('').toUpperCase(); }
+function rgbToHsl(r,g,b) {
+  r/=255; g/=255; b/=255;
+  const max=Math.max(r,g,b), min=Math.min(r,g,b);
+  let h=0,s=0,l=(max+min)/2;
+  if (max!==min) {
+    const d=max-min;
+    s = l>0.5 ? d/(2-max-min) : d/(max+min);
+    if (max===r) h=((g-b)/d + (g<b?6:0))/6;
+    else if (max===g) h=((b-r)/d+2)/6;
+    else h=((r-g)/d+4)/6;
+  }
+  return [h,s,l];
+}
+function hue2rgb(p,q,t){ if(t<0)t+=1; if(t>1)t-=1; if(t<1/6)return p+(q-p)*6*t; if(t<0.5)return q; if(t<2/3)return p+(q-p)*(2/3-t)*6; return p; }
+function hslToRgb(h,s,l){
+  if (s<=1e-9) return [l*255,l*255,l*255];
+  const q = l<0.5 ? l*(1+s) : l+s-l*s, p = 2*l-q;
+  return [hue2rgb(p,q,h+1/3)*255, hue2rgb(p,q,h)*255, hue2rgb(p,q,h-1/3)*255];
+}
+function lighten(rgb, delta){
+  const [h,s,l] = rgbToHsl(rgb[0],rgb[1],rgb[2]);
+  return hslToRgb(h,s,Math.min(1,l+delta));
+}
+function scaleRgb(rgb, a){ return [rgb[0]*a, rgb[1]*a, rgb[2]*a]; }
+
+let heartRgb = hexToRgb(DATA.defaultHeart);
+let cometRgb = [255,255,255];
+let edgeRgb = lighten(heartRgb, DATA.lighterBoost);
+const edgeColorEl = document.getElementById('edgeHex'), edgeColorEl2 = document.getElementById('edgeHex2');
+const heartDot = document.getElementById('dHeart'), edgeDot = document.getElementById('dEdge'), cometDot = document.getElementById('dComet');
+const hexLabel = document.getElementById('hexLabel'), cometHexLabel = document.getElementById('cometHexLabel');
+const heartInput = document.getElementById('heartColor'), cometInput = document.getElementById('cometColor');
+function markSwatches(container, hex) {
+  container.querySelectorAll('.sw').forEach(el => el.classList.toggle('active', el.dataset.hex === hex));
+}
+function setHeart(hex){
+  heartRgb = hexToRgb(hex);
+  edgeRgb = lighten(heartRgb, DATA.lighterBoost);
+  const h = rgbToHex(...heartRgb), e = rgbToHex(...edgeRgb);
+  hexLabel.textContent = h; edgeColorEl.textContent = e; edgeColorEl2.textContent = e;
+  heartDot.style.background = h; edgeDot.style.background = e;
+  heartInput.value = h.toLowerCase();
+  markSwatches(document.getElementById('swatchesHeart'), h);
+}
+function setComet(hex){
+  cometRgb = hexToRgb(hex);
+  const c = rgbToHex(...cometRgb);
+  cometHexLabel.textContent = c; cometDot.style.background = c;
+  cometInput.value = c.toLowerCase();
+  markSwatches(document.getElementById('swatchesComet'), c);
+}
+const swatchHexes = ['#FF00CA','#B366FF','#FF3399','#FF7A00','#33FF66','#00E5FF','#3A7BFF','#FFFFFF'];
+const cometSwatchHexes = ['#FFFFFF','#FFE066','#FFC24A','#FF7A00','#7DF9FF','#66CCFF','#B366FF','#FF3399'];
+function fillSwatches(container, hexes, setter) {
+  for (const hex of hexes) {
+    const b = document.createElement('button'); b.className='sw'; b.dataset.hex=hex.toUpperCase(); b.style.background=hex; b.title=hex; b.onclick=()=>setter(hex);
+    container.appendChild(b);
+  }
+}
+fillSwatches(document.getElementById('swatchesHeart'), swatchHexes, setHeart);
+fillSwatches(document.getElementById('swatchesComet'), cometSwatchHexes, setComet);
+heartInput.addEventListener('input', e => setHeart(e.target.value));
+cometInput.addEventListener('input', e => setComet(e.target.value));
+setHeart(DATA.defaultHeart);
+setComet('#FFFFFF');
+
+function roundRect(x,y,w,h,r){
+  r = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+function ledPoint(l){ return [ox + (l.x - DATA.minX)*scale, oy + (l.y - DATA.minY)*scale]; }
+
+function layerColorAt(l, t){
+  // queue order: Static0(edge), Static1(mouse, not on keyboard), Static2(status), Static3(ring white), Strobing4(heart), Comet3(comet on top)
+  let col = null;
+  if (edgeSet.has(l.k)) col = edgeRgb.slice();
+  if (statusSet.has(l.k)) col = edgeRgb.slice();
+  if (ringSet.has(l.k)) col = [255,255,255];
+  if (heartSet.has(l.k)) {
+    const p = t * DATA.strobeFreq;
+    const a = p - Math.floor(p);
+    col = scaleRgb(heartRgb, a);
+  }
+  if (cometSet.has(l.k)) {
+    const period = DATA.periodMs / 1000;
+    const phase = (t / period) % 1;
+    const head = phase * 1.5 - 0.25;
+    const tail = 0.55;
+    const u = cometU.get(l.k);
+    const d = head - u;
+    let a = 0.07;
+    if (d >= 0 && d <= tail) a = Math.max(a, Math.pow(1 - d/tail, 1.5));
+    col = scaleRgb(cometRgb, a);
+  }
+  return col;
+}
+
+function draw(t){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = '#0b0d11'; ctx.fillRect(0,0,W,H);
+  // base keys / aux
+  for (const l of DATA.leds) {
+    const [cx,cy] = ledPoint(l);
+    if (l.name) {
+      const w = l.w*scale, h = l.h*scale;
+      roundRect(cx-w/2, cy-h/2, w, h, 0.2*scale);
+      ctx.fillStyle = '#181b21'; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = '#2a2f3a'; ctx.stroke();
+    } else {
+      const r = 0.25*scale;
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle='#1c2027'; ctx.fill();
+    }
+  }
+  // lit layers
+  for (const l of DATA.leds) {
+    const col = layerColorAt(l, t);
+    if (!col) continue;
+    const a = Math.max(col[0],col[1],col[2]) / 255;
+    if (a <= 0.03) continue;
+    const [cx,cy] = ledPoint(l);
+    const css = `rgb(${Math.round(col[0])},${Math.round(col[1])},${Math.round(col[2])})`;
+    ctx.save();
+    ctx.shadowColor = css; ctx.shadowBlur = 16 * a;
+    if (l.name) {
+      const w = l.w*scale, h = l.h*scale;
+      roundRect(cx-w/2, cy-h/2, w, h, 0.2*scale);
+      ctx.fillStyle = css; ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.stroke();
+    } else {
+      const r = 0.27*scale;
+      ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.fillStyle=css; ctx.fill();
+    }
+    ctx.restore();
+  }
+  // labels
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const l of DATA.leds) {
+    if (!l.name) continue;
+    const [cx,cy] = ledPoint(l);
+    const w = l.w*scale, h = l.h*scale;
+    let fs = Math.min(11, Math.max(7, h*0.34));
+    if (l.label.length > 4) fs = Math.min(fs, 7.5);
+    ctx.font = `${fs}px "Segoe UI","Microsoft YaHei UI",sans-serif`;
+    ctx.fillStyle = 'rgba(210,220,235,.55)';
+    ctx.fillText(l.label, cx, cy);
+  }
+}
+
+// start near the brightest moment of the heart so the demo is clear immediately
+const t0 = performance.now() - 700;
+function frame(now){
+  draw((now - t0)/1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
