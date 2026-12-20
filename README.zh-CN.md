@@ -24,8 +24,8 @@ Aura FX Lab 用于**生成、编辑和管理你自己 Aura Creator 工程的 XML
 - **取色器**：色环、饱和度/明度方块、RGB 输入、预设菜单、标准色块、自定义色槽。每个按键效果有自己的默认色，也可以随意改成任意颜色。
 - **我的预设：心跳节奏 / Heartbeat**：保存在 `profiles/G815LW/presets/heartbeat/` 的 `love` 生成脚本副本，经 `ripple_probe` 载体应用。Aura Creator 中层号越小/队列越靠前越在上层，所以从上到下是 `Comet3` → `Strobing4` → `Static3` → `Static2` → `Static0` → `Static1`：
   - `Comet3`（22 键流星，可改色，默认 `#FFFFFF`）在爱心**上方**，扫过时会贯穿爱心而不是被挡住；
-  - `Strobing4`（21 键闪烁爱心，可改色，默认 `#FF00CA`）在白圈上方，最底下一排的 `RightMenu` / `Snapshot` 两键属于爱心，不会被白光覆盖；
-  - `Static3`（36 键，整个键盘最外圈，含 F 区和小键盘）常亮白光，位于爱心**下方**；
+  - `Strobing4`（21 键闪烁爱心，可改色，默认 `#FF00CA`）独占最底下一排的 `RightMenu` / `Snapshot` 两键；
+  - `Static3`（34 键，整个键盘最外圈含 F 区和小键盘，但**排除**爱心最底两键）常亮白光；白圈完全不照这两键，所以爱心粉色不亮时它们保持全黑，不会透出白光；
   - `Static2`（顶部 5 个辅助灯）和 `Static0`（底部边缘光环 12 灯）同步跟随爱心颜色，同色相/同饱和度、亮度 +0.235；
   - `Static1`（鼠标 2 区）保持原设计；原 `love.xml` 全程不修改、不保存。
 - **预设独立改色**：在“我的预设”页签，点预览下方的 **爱心 / Heart** 或 **流星 / Comet**，再用右侧取色器改色；两个图层颜色相互独立，底部光环与顶部 5 灯始终同步为爱心的浅色版本。再次打开窗口会从 `ripple_effect.xml` 自动识别两个图层的当前颜色。
@@ -53,7 +53,7 @@ Aura FX Lab 用于**生成、编辑和管理你自己 Aura Creator 工程的 XML
 ## 状态与兼容性
 
 - 已验证：**Aura Creator 4.7.4.0**、Windows 11（150% 缩放）、**G815LW** 配置（117 个 LED：98 个按键 + 19 个边缘/辅助灯，`WDL_NB_KB_RGB_LIGHTING`）。
-- 单峰（18 节点）、双峰（35 节点）、三峰（52 节点）脚本均已实测注入并被 LightingService 接受（`Apply Success`）；**心跳节奏**预设（6 图层、2 个独立改色目标、流星在爱心之上、爱心在白色外圈之上）也已通过 `ripple_probe` 应用并被接受。预览是校准过的近似模拟，最终观感以键盘为准。
+- 单峰（18 节点）、双峰（35 节点）、三峰（52 节点）脚本均已实测注入并被 LightingService 接受（`Apply Success`）；**心跳节奏**预设（6 图层、2 个独立改色目标、流星在爱心之上、白色外圈不含爱心最底两键）也已通过 `ripple_probe` 应用并被接受。预览是校准过的近似模拟，最终观感以键盘为准。
 - **设备 Profile 抽象**：所有设备相关内容都放在 `profiles/<id>/` 下。目前只带并验证了 `profiles/G815LW/`；无小键盘或其他配列/型号可按 [docs/PORTING.zh-CN.md](docs/PORTING.zh-CN.md) 增加 profile，无需改代码。
 - Aura Creator 升级可能改变界面自动化控件或工程/脚本格式导致失效，请视为实验性工具。
 - 依赖：Windows 10/11、已安装 Aura Creator 4.7.x、Windows PowerShell 5.1、.NET Framework 4.x（`csc.exe`，Win10/11 自带，仅编译 exe 时需要）。

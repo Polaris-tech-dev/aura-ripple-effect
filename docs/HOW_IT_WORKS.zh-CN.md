@@ -109,7 +109,7 @@ MSIX 版 Aura Creator（`B9ECED6F.AURACreator`）的每用户数据位于：
 
 上面的 18 节点手写表是 `src/Effects.cs` 通用生成器的特例。一个效果由若干波峰 `(Center, Width, Amp)` 组成：每个峰按 `cos²(π/2 · s)` 每侧 8 步生成控制点，并补上 phase 0 / 1 端点；单峰正好得到与原模板相同的 18 个节点，双峰 35 个，三峰 52 个。`Center` 略小于 1 的峰会滞后于主环，形成内侧尾环（心跳脉冲、流星拖尾、脉冲星）；把 `duration` 设得大于 `1 / freq` 会让同一个峰按周期再次从按键发出新环（回声声呐）。窗口基于 profile 的 `profiles/G815LW/effect_base.xml` 合成脚本，只替换 `duration`、`length`、`freq`、`<customized>` 和 `<initColor>`。窗口里的实时预览用同一套模型在 `profiles/G815LW/layout.csv` 的 G815LW 逻辑灯效网格（`gx,gy`）上计算亮度，并用物理坐标与键帽尺寸（`px,py`）渲染键位。全部 8 个按键预设与参数见 [EFFECTS.zh-CN.md](EFFECTS.zh-CN.md)。
 
-工程预设（**我的预设** 页签，例如 **心跳节奏 / Heartbeat**）在同一个预览画布上使用另一种模式：`src/Presets.cs` 按脚本里的图层顺序模拟各层，而不是径向波数学。Aura Creator 中队列越靠前 / `layer` 号越小越在上层，因此预览从最底层开始向上叠加，重叠键以上层为准。心跳节奏预设不修改原 `UserFiles\love.xml`，应用的是 `profiles/G815LW/presets/heartbeat/` 里的副本，经 `ripple_probe` 写入；`preset.ini` 让爱心层和流星层可以独立改色，而 `Static0`（底部边缘光环）和 `Static2`（顶部 5 灯）按爱心颜色加 0.235 HSL 亮度重新计算。
+工程预设（**我的预设** 页签，例如 **心跳节奏 / Heartbeat**）在同一个预览画布上使用另一种模式：`src/Presets.cs` 按脚本里的图层顺序模拟各层，而不是径向波数学。Aura Creator 中队列越靠前 / `layer` 号越小越在上层，因此预览从最底层开始向上叠加，重叠键以上层为准。心跳节奏预设不修改原 `UserFiles\love.xml`，应用的是 `profiles/G815LW/presets/heartbeat/` 里的副本，经 `ripple_probe` 写入；`preset.ini` 让爱心层和流星层可以独立改色，而 `Static0`（底部边缘光环）和 `Static2`（顶部 5 灯）按爱心颜色加 0.235 HSL 亮度重新计算。白色外圈（`Static3`，34 键）特意从它的 `<usage>` 列表中移除了最底下一排的爱心两键（`RightMenu`、`Snapshot`）：Aura Creator 的图层叠加会让下方静态层在顶层 alpha 为 0 时透出来，因此直接不让白圈照这两键，保证爱心两次脉冲之间它们保持全黑。
 
 ## 4. 颜色
 

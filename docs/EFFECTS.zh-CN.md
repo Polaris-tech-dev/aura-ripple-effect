@@ -79,8 +79,8 @@ EffectDef { Id, Zh, En, DescZh, DescEn, MetaZh, MetaEn, DefaultColorHex,
 图层优先级与 Aura Creator 行为一致：队列越靠前 / `layer` 号越小的图层越在**上层**，重叠键以上层为准。在 `profiles/G815LW/presets/heartbeat/` 里：
 
 - 最上层 → `Comet3`（流星 / Comet，可改色，默认 `#FFFFFF`）；
-- `Strobing4`（爱心 / Heart，闪烁，可改色，默认 `#FF00CA`）；
-- `Static3`（36 键常亮白色外圈，位于爱心下方，不盖住爱心最底下一排两键）；
+- `Strobing4`（爱心 / Heart，闪烁，可改色，默认 `#FF00CA`，独占最底下一排的两键）；
+- `Static3`（34 键常亮白色外圈；已从它的 LED usage 中移除最底下一排的 `RightMenu` / `Snapshot` 两键，爱心粉色不亮时这两键保持全黑，不会透出白光）；
 - `Static2`（顶部 5 个辅助灯）与 `Static0`（12 灯底部边缘光环）同步跟随爱心变浅（HSL 亮度 +0.235）；
 - `Static1`（鼠标 2 区，不在键盘预览里显示）。
 

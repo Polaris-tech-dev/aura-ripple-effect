@@ -79,8 +79,8 @@ The preview is an approximation calibrated for G815LW; the keyboard is the final
 Layer priority follows Aura Creator: earlier queue entries / lower `layer` indexes are **upper** layers and win on shared keys. In `profiles/G815LW/presets/heartbeat/`:
 
 - top → `Comet3` (流星 / Comet, recolorable, default `#FFFFFF`);
-- `Strobing4` (爱心 / Heart, flashing, recolorable, default `#FF00CA`);
-- `Static3` (36-key steady white outer ring; below the heart so the heart's bottom-row keys are not covered);
+- `Strobing4` (爱心 / Heart, flashing, recolorable, default `#FF00CA`; owns the two bottom-row keys);
+- `Static3` (34-key steady white outer ring; the two bottom-row heart keys `RightMenu` / `Snapshot` are removed from its LED usage, so they stay black while the heart pulse is off instead of showing white beneath it);
 - `Static2` (top 5 auxiliary LEDs) and `Static0` (12 edge LEDs), both lighter followers of the heart color (`+0.235` lightness);
 - `Static1` (2-zone mouse layer, not shown on the keyboard preview).
 

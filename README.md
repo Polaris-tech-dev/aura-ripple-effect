@@ -24,8 +24,8 @@ It is **not** a crack, DRM bypass, firmware tool, modified build of Aura Creator
 - **Color picker**: color ring, saturation/brightness square, RGB inputs, presets, standard swatches and custom swatches. Each effect has its own default color; you can override it freely.
 - **My Presets — 心跳节奏 / Heartbeat**: a copied/generated script from the original `love` project stored in `profiles/G815LW/presets/heartbeat/`, applied through the `ripple_probe` carrier. Aura Creator treats earlier queue entries / lower `layer` indexes as upper layers, so the stack from top to bottom is `Comet3` → `Strobing4` → `Static3` → `Static2` → `Static0` → `Static1`:
   - `Comet3` (22-key comet, recolorable, default `#FFFFFF`) is on **top** of the heart, so it passes through the heart instead of being blocked;
-  - `Strobing4` (21-key flashing heart, recolorable, default `#FF00CA`) sits above the white ring, so its bottom-row keys (`RightMenu` / `Snapshot`) are never covered by white;
-  - `Static3` (36 keys, the whole keyboard outer ring including the F-row and numpad) is steady white and sits **below** the heart;
+  - `Strobing4` (21-key flashing heart, recolorable, default `#FF00CA`) owns the two bottom-row heart keys (`RightMenu` / `Snapshot`);
+  - `Static3` (34 keys, the keyboard outer ring including the F-row and numpad **minus** those two heart keys) is steady white; because the white ring never targets the heart's bottom two keys, they stay black whenever the heart pulse is off instead of showing white underneath;
   - `Static2` (top 5 auxiliary lights, 5 LEDs) and `Static0` (edge ring, 12 LEDs) both follow the heart color with the same hue/saturation and +0.235 lightness;
   - `Static1` (2-zone mouse layer) stays as designed and the original `love.xml` is never modified or saved.
 - **Independent preset colors**: in My Presets, click **爱心 / Heart** or **流星 / Comet** under the preview and use the color picker. The two target colors are independent; edge ring and top 5 lights stay synced to the heart's lighter shade. Opening the window auto-detects both colors from the live `ripple_effect.xml`.
@@ -53,7 +53,7 @@ Chinese UI: [docs/screenshots/heartbeat-zh.png](docs/screenshots/heartbeat-zh.pn
 ## Status and compatibility
 
 - Tested with **Aura Creator 4.7.4.0** on Windows 11 (150% DPI) with the **G815LW** profile (117 LEDs: 98 keys + 19 edge/aux LEDs, `WDL_NB_KB_RGB_LIGHTING`).
-- Single-peak (18 nodes), double-peak (35 nodes) and triple-peak (52 nodes) scripts were injected and accepted by LightingService (`Apply Success`). The **Heartbeat** preset (6 layers, 2 independent color targets, comet above heart, heart above the white outer ring) was applied through `ripple_probe` and accepted the same way. The preview is a calibrated approximation; real keyboard look is the reference.
+- Single-peak (18 nodes), double-peak (35 nodes) and triple-peak (52 nodes) scripts were injected and accepted by LightingService (`Apply Success`). The **Heartbeat** preset (6 layers, 2 independent color targets, comet above heart, white outer ring excluding the heart's two bottom keys) was applied through `ripple_probe` and accepted the same way. The preview is a calibrated approximation; real keyboard look is the reference.
 - **Device profiles**: everything device-specific lives in `profiles/<id>/`. Only `profiles/G815LW/` is included and tested; layouts without a numpad or with a different key count can be added as new profiles without touching code — see [docs/PORTING.md](docs/PORTING.md).
 - Aura Creator updates can change its UI Automation IDs or project/script format and break this tool. Treat it as experimental.
 - Requirements: Windows 10/11, Aura Creator 4.7.x, Windows PowerShell 5.1, .NET Framework 4.x (`csc.exe`, included with Windows 10/11; only needed to build).
