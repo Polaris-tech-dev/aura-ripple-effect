@@ -36,7 +36,7 @@ notes=...
 |---|---|
 | `profiles/<id>/effect_base.xml` | `<viewport><group key="Layer Probe_0">` 里的键盘 `<device>` 块：`<model>`、`<model_name>`、`<csv>`、`<type>`、`<location>` 以及 `<usage><led key="..."/>` 列表（G815LW 是 117 个 LED）；另外还有与工程图层名对应的 group/viewport 名和 effect key。 |
 | `profiles/<id>/ripple_probe.project.xml` | 工程 `<space>` 里的设备（G815LW、ROG GLADIUS II CORE、WallPaper）、图层里选中的 LED 索引（`<devices><device name="G815LW" ...>`），以及 Ripple 效果 type `10`。 |
-| `profiles/<id>/layout.csv` | `effect_base.xml` 用到的每个 LED 一行：`key,gx,gy,name`。`name` 取自 Aura Creator 设备 CSV 的按键名，边缘/辅助灯留空。G815LW 的数据派生自 `LocalState\Devices\G815\WDL_G815LW.csv`（117 行，网格范围 0..50 × 0..13）。 |
+| `profiles/<id>/layout.csv` | `effect_base.xml` 用到的每个 LED 一行：`key,gx,gy,px,py,name`。`name` 取自 Aura Creator 设备 CSV 的按键名，边缘/辅助灯留空。G815LW 的数据派生自 `LocalState\Devices\G815\WDL_G815LW.csv`（117 行，网格范围 0..50 × 0..13）。 |
 
 其余部分（`src/Effects.cs` 里的 8 个效果、波形数学、节点生成、预览公式、脚本和 exe）与设备无关。
 
@@ -55,7 +55,7 @@ notes=...
 3. **创建 `profiles/<你的ID>/`**
    - `ripple_probe.project.xml`：复制你保存的 `UserFiles\ripple_probe.xml`。
    - `effect_base.xml`：从 `profiles/G815LW/effect_base.xml` 出发，把 `<viewport><group key="...">` 里的键盘 `<device>` 块替换成参照脚本里你键盘的 `<device>` 元素（`<usage>` 非空的那个）。非键盘占位设备按你的工程实际情况保留或替换。让 group key 与 `<effect key="Ripple0"><viewport>...` 和参照脚本一致（或者在 Aura Creator 里把图层改名为 `Layer Probe`）。把 `<version>` 改成参照脚本里的版本头。
-   - `layout.csv`：写表头 `key,gx,gy,name`，然后为 `effect_base.xml` 的 `<usage>` 里每个 `<led key="N"/>` 写一行：从 Aura Creator 设备定义 CSV（`LocalState\Devices\<设备文件夹>\<csv 名>.csv` 的 `LED N,grid_x,grid_y,...` 行）取第 2 列 `grid_x`、第 3 列 `grid_y`、第 10 列 `virtual_key`（`None` 写成空）。
+   - `layout.csv`：写表头 `key,gx,gy,px,py,name`，然后为 `effect_base.xml` 的 `<usage>` 里每个 `<led key="N"/>` 写一行：从 Aura Creator 设备定义 CSV（`LocalState\Devices\<设备文件夹>\<csv 名>.csv` 的 `LED N,...` 行）取第 2 列 `grid_x`、第 3 列 `grid_y`、第 6 列 `phy_x`、第 7 列 `phy_y`、第 10 列 `virtual_key`（`None` 写成空）。灯光网格（`gx, gy`）用于径向波的传播距离，物理坐标（`px, py`）用于真实键帽预览与 5×5 图标的摆放。
    - `profile.ini`：复制 G815LW 的，改 `id`、`name`、`device_model`、`device_csv`、`grid_width`、`grid_height`。
 
 4. **保留波形和颜色块**
@@ -72,10 +72,14 @@ notes=...
 
 7. **分享**：其他键盘能用的 profile 很值得 PR——新增 `profiles/<型号>/` 并在本文件补一节，写明键盘型号、Aura Creator 版本和固件。
 
+## 其他配列上的静止图标
+
+静止图标在运行时由同一个 profile（`effect_base.xml` + `layout.csv`）生成，不需要额外的静态模板。`src/StaticFx.cs` 里的 5×5 图标位图会映射到 profile 的前五个主键行（按键名不少于 8 个、按物理 `py` 排序的行）：每行按固定的物理列网格挑选距离最近的键。没有顶部功能键行的键盘，只要有五个主键行也能映射。G815LW 上得到的是主键区中偏右的一块 5×5 键位；该映射尚未在其他 profile 上验证。
+
 ## 其他配列的预览说明
 
 - 预览坐标只来自 `layout.csv`；TKL 或 60% 键盘只是网格更窄，不需要小键盘。
-- 本版本把每个 `name` 非空的 LED 都画成统一大小的圆角键帽；空格、Shift、Enter、小键盘 0/+ 等大键暂不单独画宽。
+- 每个 `name` 非空的 LED 按物理坐标画成圆角键帽；空格、Backspace、Tab、Caps Lock、Enter、Shift、Ctrl、小键盘 0/+/Enter 等常见大键按名字加宽/加高。
 - 边缘/辅助灯（`name` 为空）画成小圆点，和 G815LW 的 19 个额外 LED 一样。
 - LED 数量更少的 profile 只会显示更少的圆点，其它逻辑不变。
 

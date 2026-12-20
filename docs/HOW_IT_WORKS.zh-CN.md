@@ -109,6 +109,29 @@ MSIX 版 Aura Creator（`B9ECED6F.AURACreator`）的每用户数据位于：
 
 上面的 18 节点手写表是 `src/Effects.cs` 通用生成器的特例。一个效果由若干波峰 `(Center, Width, Amp)` 组成：每个峰按 `cos²(π/2 · s)` 每侧 8 步生成控制点，并补上 phase 0 / 1 端点；单峰正好得到与原模板相同的 18 个节点，双峰 35 个，三峰 52 个。`Center` 略小于 1 的峰会滞后于主环，形成内侧尾环（心跳脉冲、流星拖尾、脉冲星）；把 `duration` 设得大于 `1 / freq` 会让同一个峰按周期再次从按键发出新环（回声声呐）。窗口基于 profile 的 `profiles/G815LW/effect_base.xml` 合成脚本，只替换 `duration`、`length`、`freq`、`<customized>` 和 `<initColor>`。窗口里的实时预览用同一套模型在 `profiles/G815LW/layout.csv` 的 G815LW 键位网格上计算亮度。全部 8 个预设与参数见 [EFFECTS.zh-CN.md](EFFECTS.zh-CN.md)。
 
+## 3b. 静止图标脚本（静止灯效）
+
+Aura Creator 会按工程图层里的效果类型写出不同形状的脚本。用 Static（type 0）、Breathing（type 1）、Flash（type 4）临时探针工程各保存一次，在 4.7.4.0 中得到以下原生脚本：
+
+| 界面效果 | effect key | `<wave>` 类型 | 波形参数（速度 2） |
+|---|---|---|---|
+| 恒亮 Static | `Static0` | `ConstantWave` | `length=10 freq=0 start=0` |
+| 呼吸 Breathing | `Breathing0` | `SineWave` | `length=23 freq=0.8 start=1` |
+| 闪烁 Flash | `Strobing0` | `SawToothWave` | `length=23 freq=1.6 start=0` |
+
+它们都使用 `<trigger>OneTime</trigger>`、`<duration>-1</duration>`、`<period>4700</period>`、`<method key="point" />`，波形绑定到 `ALPHA`。键盘唯一一个非自闭合的 `<usage>...</usage>` 块精确列出被驱动的 LED。
+
+`src/StaticFx.cs` 在此基础上生成静止图标脚本：
+
+- `StaticScriptBuilder.Build` 从 profile 的 `effect_base.xml` 出发，只替换 `effectProvider`（key `Static0` / `Breathing0` / `Strobing0`、period 4700、OneTime、duration -1）、键盘 `<usage>` 块（只含该图标点亮的 LED）和 `<effectList>`（point 变换、单个波形、`initColor`）。
+- 闪烁方式映射到原生波形：常亮 = `ConstantWave`；呼吸 = `SineWave` freq 0.4（2.5 秒）；慢闪/快闪 = `CustomLinearWave` freq 0.8 / 3.2，带方波式开关节点；心跳 = `CustomLinearWave` freq 0.833333，每 1.2 秒周期两个柔和峰。
+- `StaticScriptBuilder.Detect` 通过 live 脚本的特征（point 变换、`OneTime`、波形类型/频率/节点、LED 子集）识别脚本，重新打开窗口时恢复选中的图标、闪烁方式和颜色。
+- 图标是 `StaticIconCatalog` 里的 5×5 位图；`StaticIconMapper` 按物理 `px` 坐标映射到 profile 的前五个主键行，因此同一份图标定义能适配各行长度。
+
+### 预览渲染
+
+虚拟键盘使用 `profiles/<id>/layout.csv` 中的物理键位（`px, py`），并按按键名绘制真实键帽大小（Space、Backspace、Tab、Caps Lock、Enter、Shift、Ctrl、小键盘按键有单独的宽高）。按键特效的径向距离仍使用灯光逻辑网格（`gx, gy`）。静止图标使用与生成波形相同的闪烁包络做预览；只有按键特效页签会绘制按下键的标记框。
+
 ## 4. 颜色
 
 颜色保存在效果的 `<initColor>` 块中：

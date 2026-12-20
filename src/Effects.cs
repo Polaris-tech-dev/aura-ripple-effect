@@ -132,11 +132,16 @@ namespace AuraRippleColor
 
         public static double WaveAt(EffectDef eff, double phase)
         {
+            return WaveAtPeaks(eff.Peaks, phase);
+        }
+
+        public static double WaveAtPeaks(WavePeak[] peaks, double phase)
+        {
             double p = phase - Math.Floor(phase);
             double sum = 0.0;
-            for (int i = 0; i < eff.Peaks.Length; i++)
+            for (int i = 0; i < peaks.Length; i++)
             {
-                WavePeak pk = eff.Peaks[i];
+                WavePeak pk = peaks[i];
                 double d = p - pk.Center;
                 d -= Math.Floor(d + 0.5); // wrap to [-0.5, 0.5]
                 double s;

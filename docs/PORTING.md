@@ -36,7 +36,7 @@ notes=...
 |---|---|
 | `profiles/<id>/effect_base.xml` | In `<viewport><group key="Layer Probe_0">`, the keyboard `<device>` block: `<model>`, `<model_name>`, `<csv>`, `<type>`, `<location>` and the `<usage><led key="..."/>` list (117 LEDs for G815LW). Also the group/viewport names and effect key derived from the project layer. |
 | `profiles/<id>/ripple_probe.project.xml` | The project's `<space>` devices (G815LW, ROG GLADIUS II CORE, WallPaper), the selected LED indexes in the layer (`<devices><device name="G815LW" ...>`), and the Ripple effect type `10`. |
-| `profiles/<id>/layout.csv` | One row per LED used in `effect_base.xml`: `key,gx,gy,name`. `name` is the key name from the Aura Creator device CSV (empty for edge/aux LEDs). For G815LW it was derived from `LocalState\Devices\G815\WDL_G815LW.csv` (117 rows, grid bounds 0..50 × 0..13). |
+| `profiles/<id>/layout.csv` | One row per LED used in `effect_base.xml`: `key,gx,gy,px,py,name`. `name` is the key name from the Aura Creator device CSV (empty for edge/aux LEDs). For G815LW it was derived from `LocalState\Devices\G815\WDL_G815LW.csv` (117 rows, grid bounds 0..50 × 0..13). |
 
 Everything else (the 8 effects in `src/Effects.cs`, waveform math, node builder, preview math, scripts and executables) is device-independent.
 
@@ -56,7 +56,7 @@ These steps have **not** been verified on a second keyboard. They describe how t
 3. **Create `profiles/<YOURID>/`.**
    - `ripple_probe.project.xml`: copy your saved `UserFiles\ripple_probe.xml`.
    - `effect_base.xml`: start from `profiles/G815LW/effect_base.xml` and replace the keyboard `<device>` block inside `<viewport><group key="...">` with your keyboard's `<device>` element (the one with a non-empty `<usage>`) from your captured script. Keep the G815LW non-keyboard placeholders only if your project has the same devices, otherwise use your own. Make the group key / effect viewport match the names from your captured script (or rename the layer in Aura Creator to `Layer Probe`). Update `<version>` to the version header Aura Creator wrote in your captured script.
-   - `layout.csv`: copy the header line `key,gx,gy,name` and add one line for every `<led key="N"/>` in your `effect_base.xml` `<usage>`, reading `grid_x`, `grid_y` and `virtual_key` from Aura Creator's device definition CSV (`LocalState\Devices\<device folder>\<csv name>.csv`, rows `LED N,grid_x,grid_y,...`, columns: `grid_x`=2nd, `grid_y`=3rd, `virtual_key`=10th; write an empty name for `None`).
+   - `layout.csv`: copy the header line `key,gx,gy,px,py,name` and add one line for every `<led key="N"/>` in your `effect_base.xml` `<usage>`, reading `grid_x` (2nd column), `grid_y` (3rd), `phy_x` (6th), `phy_y` (7th) and `virtual_key` (10th) from Aura Creator's device definition CSV (`LocalState\Devices\<device folder>\<csv name>.csv`, rows `LED N,...`; write an empty name for `None`). The lighting grid (`gx, gy`) drives the radial wave distance; the physical coordinates (`px, py`) drive the realistic keycap preview and the 5x5 icon placement.
    - `profile.ini`: copy the G815LW one and change `id`, `name`, `device_model`, `device_csv`, `grid_width`, `grid_height`.
 
 4. **Keep the wave and color blocks.**
@@ -73,10 +73,14 @@ These steps have **not** been verified on a second keyboard. They describe how t
 
 7. **Share it.** A working profile for another keyboard is a great pull request: add `profiles/<MODEL>/` and a section in this document with the tested keyboard model, Aura Creator version and firmware.
 
+## Static icons on other layouts
+
+Static icons are generated at runtime from the same profile (`effect_base.xml` + `layout.csv`); no extra static template is needed. The 5×5 icon bitmaps in `src/StaticFx.cs` are mapped onto the first five main key rows of the profile (rows with at least 8 named keys, sorted by physical `py`), choosing for each row the key nearest to a fixed physical column grid. A keyboard without a top function row still gets five rows if it has five main rows. On G815LW this resolves to a 5×5 block around the center-right of the main keys; this mapping has not been verified on other profiles yet.
+
 ## Preview notes for other layouts
 
 - Preview coordinates come only from `layout.csv`; a TKL or 60 % keyboard simply yields a narrower grid. No numpad is required.
-- Every LED with a `name` is drawn as a uniform rounded keycap; wide keys (space, Shift, Enter, numpad 0/+) are not drawn wider in this version.
+- Every LED with a `name` is drawn as a rounded keycap at its physical position; a few common wide keys (Space, Backspace, Tab, Caps Lock, Enter, Shift, Ctrl, numpad 0/+/Enter) use wider/taller keycaps by name.
 - Edge/aux LEDs (empty `name`) are drawn as small dots, like the 19 extra LEDs of the G815LW.
 - A profile with fewer LEDs just means fewer circles; nothing else changes.
 
